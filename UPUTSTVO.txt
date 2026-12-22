@@ -7,17 +7,17 @@ koriste PHP i sami prave mali SQLite fajl u forms/data/ kad stigne prva prijava.
 Potrebno: PHP 7.4+ sa ekstenzijom pdo_sqlite (na cPanel-u je skoro uvek uključena).
 
 
-1) PROBA NA PODDOMENU (npr. novi.oboafest.com)
+1) PROBA NA PODDOMENU (npr. of.petarwebdesign.com)
 ----------------------------------------------
-1. cPanel → Domains (ili Subdomains) → napravi "novi.oboafest.com".
-   cPanel napravi folder, npr. /home/KORISNIK/novi.oboafest.com
+1. cPanel → Domains (ili Subdomains) → napravi "of.petarwebdesign.com".
+   cPanel napravi folder, npr. /home/KORISNIK/of.petarwebdesign.com
 2. cPanel → SSL/TLS Status → pokreni AutoSSL za novi poddomen (treba HTTPS).
 3. File Manager → uđi u folder poddomena → Upload → oboafest-app.zip
    → desni klik → Extract. Fajlovi moraju biti direktno u folderu
    (index.html, .htaccess, img/, fonts/, forms/, lang/ ...), ne u podfolderu.
    Uključi Settings → "Show Hidden Files" da vidiš .htaccess.
-4. Otvori https://novi.oboafest.com — treba da se vidi nova aplikacija.
-5. Provera: https://novi.oboafest.com/forms/config.php mora da vrati 403.
+4. Otvori https://of.petarwebdesign.com — treba da se vidi nova aplikacija.
+5. Provera: https://of.petarwebdesign.com/forms/config.php mora da vrati 403.
 
 Google neće indeksirati poddomen kao duplikat: u index.html stoji
 <link rel="canonical" href="https://oboafest.com/">.
@@ -41,7 +41,7 @@ Google neće indeksirati poddomen kao duplikat: u index.html stoji
 -------------------------------
 - forms/config.php: proveri imejl adrese, upiši ADMIN_PASSWORD,
   a SITE_URL ostavi https://oboafest.com/ (na poddomenu možeš privremeno
-  staviti https://novi.oboafest.com/).
+  staviti https://of.petarwebdesign.com/).
 - index.html: FORM_ENDPOINT = "forms/submit.php" je VEĆ UKLJUČEN.
   Ako server ne odgovori, formular sam pređe na slanje mejlom (posetiočev mejl program).
   Da isključiš server-formulare: FORM_ENDPOINT = "".

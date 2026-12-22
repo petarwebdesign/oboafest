@@ -1,10 +1,10 @@
 ---
 # cPanel Git Version Control deploy.
 # Change DEPLOYPATH when moving from the subdomain to the main domain
-# (e.g. /home/KORISNIK/public_html/).
+# (e.g. /home/petarweb/public_html/).
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/KORISNIK/novi.oboafest.com/
+    - export DEPLOYPATH=/home/petarweb/of.petarwebdesign.com/
     - /bin/mkdir -p $DEPLOYPATH/forms/data
     - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ $DEPLOYPATH
     - /bin/sh -c "[ -f $DEPLOYPATH/forms/config.php ] || cp $DEPLOYPATH/forms/config.sample.php $DEPLOYPATH/forms/config.php"
