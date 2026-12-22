@@ -1,0 +1,7 @@
+# Server-only files: never commit
+forms/config.php
+forms/data/*
+!forms/data/.htaccess
+*.sqlite
+*.sqlite3
+.DS_Store

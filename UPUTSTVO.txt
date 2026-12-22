@@ -1,0 +1,56 @@
+OBOA FEST APLIKACIJA — POSTAVLJANJE
+===================================
+
+Baza podataka (MySQL) NIJE potrebna.
+Sajt je statičan (HTML + slike). Jedino formulari za prijavu (folder forms/)
+koriste PHP i sami prave mali SQLite fajl u forms/data/ kad stigne prva prijava.
+Potrebno: PHP 7.4+ sa ekstenzijom pdo_sqlite (na cPanel-u je skoro uvek uključena).
+
+
+1) PROBA NA PODDOMENU (npr. novi.oboafest.com)
+----------------------------------------------
+1. cPanel → Domains (ili Subdomains) → napravi "novi.oboafest.com".
+   cPanel napravi folder, npr. /home/KORISNIK/novi.oboafest.com
+2. cPanel → SSL/TLS Status → pokreni AutoSSL za novi poddomen (treba HTTPS).
+3. File Manager → uđi u folder poddomena → Upload → oboafest-app.zip
+   → desni klik → Extract. Fajlovi moraju biti direktno u folderu
+   (index.html, .htaccess, img/, fonts/, forms/, lang/ ...), ne u podfolderu.
+   Uključi Settings → "Show Hidden Files" da vidiš .htaccess.
+4. Otvori https://novi.oboafest.com — treba da se vidi nova aplikacija.
+5. Provera: https://novi.oboafest.com/forms/config.php mora da vrati 403.
+
+Google neće indeksirati poddomen kao duplikat: u index.html stoji
+<link rel="canonical" href="https://oboafest.com/">.
+
+
+2) PREBACIVANJE NA PRAVI DOMEN (oboafest.com)
+---------------------------------------------
+1. Bekap starog sajta: File Manager → public_html → Compress (zip),
+   i phpMyAdmin → izvezi WordPress bazu (za svaki slučaj).
+2. U public_html napravi folder _stari-wp i premesti u njega SVE osim
+   .well-known i cgi-bin (uključujući stari .htaccess i wp-config.php).
+3. Kopiraj sve iz foldera poddomena u public_html
+   (označi sve → Copy → /public_html). Putanje su relativne, ništa se ne menja.
+   Ako su na poddomenu već stigle prijave, kopiraj i forms/data/.
+4. Otvori https://oboafest.com i proveri. Posle toga poddomen možeš obrisati.
+5. Kada si siguran da stari sajt ne treba: obriši _stari-wp i WordPress bazu.
+   Do tada zaštiti _stari-wp lozinkom (cPanel → Directory Privacy).
+
+
+3) FORMULARI I ADMIN
+-------------------------------
+- forms/config.php: proveri imejl adrese, upiši ADMIN_PASSWORD,
+  a SITE_URL ostavi https://oboafest.com/ (na poddomenu možeš privremeno
+  staviti https://novi.oboafest.com/).
+- index.html: FORM_ENDPOINT = "forms/submit.php" je VEĆ UKLJUČEN.
+  Ako server ne odgovori, formular sam pređe na slanje mejlom (posetiočev mejl program).
+  Da isključiš server-formulare: FORM_ENDPOINT = "".
+- Admin stranica: https://DOMEN/forms/admin.php
+
+
+4) POSLE SVAKE IZMENE FAJLOVA
+-----------------------------
+U sw.js povećaj VERSION (npr. oboafest-v95 → oboafest-v96),
+inače posetioci vide staru verziju iz keša.
+
+Stranica održavanja: u index.html  window.MAINTENANCE=true;  (sada je false).
