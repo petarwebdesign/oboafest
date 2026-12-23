@@ -2130,7 +2130,7 @@ const MC_T0=Date.now();
 function sendToTim(o,code){if(!TIM_APPLY_URL)return;
  let age="";if(o.dob){const b=new Date(o.dob),n=new Date();if(!isNaN(b)){age=n.getFullYear()-b.getFullYear()-((n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))?1:0)}}
  const extra=[code?"Kod sa sajta: "+code:"",o.role?"Učešće: "+o.role:"",o.level?"Nivo: "+o.level:"",o.school?"Škola: "+o.school:"",o.teacher?"Profesor: "+o.teacher:"",o.dob?"Datum rođenja: "+o.dob:"",o.message||""].filter(Boolean).join("\n");
- const body={name:o.name||"",email:o.email||"",phone:o.phone||"",instrument:"oboa",repertoire:o.repertoire||"",age:age===""?"":String(age),country:o.country||"",message:extra,consent:"1",ts:MC_T0,website:""};
+ const body={name:o.name||"",email:o.email||"",phone:o.phone||"",instrument:"oboa",repertoire:o.repertoire||"",school:[o.school,o.teacher].filter(Boolean).join(", "),age:age===""?"":String(age),country:o.country||"",message:extra,consent:"1",ts:MC_T0,website:""};
  try{fetch(TIM_APPLY_URL,{method:"POST",mode:"cors",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}
 }
 async function sendForm(kind,fields){

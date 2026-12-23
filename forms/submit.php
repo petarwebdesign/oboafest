@@ -49,10 +49,11 @@ if ($code && $form === 'masterclass') {
     if (!empty($fields['dob']) && ($b = date_create($fields['dob']))) $age = (string) $b->diff(new DateTime())->y;
     $note = array_filter(['Kod sa sajta: ' . $code,
       !empty($fields['role']) ? 'Učešće: ' . $fields['role'] : '', !empty($fields['level']) ? 'Nivo: ' . $fields['level'] : '',
-      !empty($fields['school']) ? 'Škola: ' . $fields['school'] : '', !empty($fields['teacher']) ? 'Profesor: ' . $fields['teacher'] : '',
+      !empty($fields['teacher']) ? 'Profesor: ' . $fields['teacher'] : '',
       !empty($fields['dob']) ? 'Datum rođenja: ' . $fields['dob'] : '', $fields['message'] ?? '']);
     $payload = json_encode(['name' => $name, 'email' => $email, 'phone' => $fields['phone'] ?? '', 'instrument' => 'oboa',
-      'repertoire' => $fields['repertoire'] ?? '', 'age' => $age, 'country' => $fields['country'] ?? '',
+      'repertoire' => $fields['repertoire'] ?? '', 'age' => $age,
+      'school' => trim(($fields['school'] ?? '') . (!empty($fields['teacher']) ? ', ' . $fields['teacher'] : ''), ', '), 'country' => $fields['country'] ?? '',
       'message' => implode("\n", $note), 'consent' => '1', 'ts' => (int) (microtime(true) * 1000) - 60000, 'website' => ''], JSON_UNESCAPED_UNICODE);
     $c = curl_init($timUrl);
     curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 3,
