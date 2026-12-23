@@ -1232,6 +1232,7 @@ a.lg:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgb(0 0 0/.35
 .cdlive{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--redTxt)}.cdlive i,.livepill i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgb(var(--acc)/.6);animation:pulse 1.6s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px rgb(var(--acc)/0)}100%{box-shadow:0 0 0 0 rgb(var(--acc)/0)}}
 @media(prefers-reduced-motion:reduce){.cdlive i,.livepill i{animation:none}}
+.today:empty{display:none!important}
 .today{margin-bottom:clamp(40px,6vw,80px);background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:0 16px 16px 0;padding:clamp(20px,3vw,32px)}
 .tdh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}.tdh h2{display:flex;align-items:center;gap:10px;font-size:clamp(24px,3vw,32px);margin:0}.tdd{color:var(--muted)}
 .tdl{list-style:none;margin:0 0 14px;padding:0}.tdl li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
@@ -2484,7 +2485,7 @@ function renderLiveHome(){renderLive("lsHome")}
 document.addEventListener("click",e=>{const b=e.target.closest(".lsb");if(!b)return;const id=b.dataset.ls;LS.day[id]=Math.max(0,(LS.day[id]||0)+(+b.dataset.d));renderLive(id)});
 
 /* Render only what the open page needs; the rest renders on visit or when the browser is idle. */
-const RMAP=[[()=>renderLiveHome(),["home"]],[()=>renderLogoMarquee(),["about"]],[()=>renderSelected(),["masterclass"]],[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
+const RMAP=[[()=>renderLiveHome(),["home"]],[()=>renderToday(),["home"]],[()=>renderLogoMarquee(),["about"]],[()=>renderSelected(),["masterclass"]],[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
 let rDone=new Set(),rGen=0,langReady=false;
 function renderPage(p){for(const e of RMAP)if(!rDone.has(e)&&(e[1]==="*"||e[1].includes(p))){rDone.add(e);e[0]()}}
 async function renderAllSliced(){rDone=new Set();const g=++rGen;let t=performance.now();
