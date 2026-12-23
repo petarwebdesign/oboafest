@@ -6,6 +6,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('{"ok":false}'); }
 usleep(400000);                                                    // slow down guessing
+if (!rate_ok('status', 30, 600)) { http_response_code(429); exit('{"ok":false,"error":"rate"}'); }
 $email = strtolower(trim($_POST['email'] ?? ''));
 $code  = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $_POST['code'] ?? ''));
 if (!$email || strlen($code) !== 6) { http_response_code(422); exit('{"ok":false}'); }

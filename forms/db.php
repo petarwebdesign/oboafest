@@ -11,6 +11,7 @@ function db(): PDO {
   $pdo->exec('CREATE TABLE IF NOT EXISTS applications(
     id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, email TEXT, name TEXT,
     status TEXT DEFAULT "received", note TEXT DEFAULT "", data TEXT, created TEXT, updated TEXT)');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS hits(bucket TEXT, ts INTEGER)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS volunteers(
     id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, name TEXT, data TEXT, created TEXT)');
   return $pdo;
@@ -30,4 +31,18 @@ function fdate($v, bool $time = false): string {
   $ts = is_numeric($v) ? (int) $v : strtotime((string) $v);
   if ($ts === false) return (string) $v;
   return date($time ? 'd.m.Y. H:i' : 'd.m.Y.', $ts);
+}
+
+
+/** Simple per-IP limit. Returns false when $max hits in $window seconds are already used. */
+function rate_ok(string $what, int $max, int $window): bool {
+  try {
+    $b = $what . ':' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|oboa');   // no raw IPs stored
+    $now = time();
+    db()->prepare('DELETE FROM hits WHERE ts < ?')->execute([$now - 86400]);
+    $q = db()->prepare('SELECT COUNT(*) FROM hits WHERE bucket=? AND ts>=?'); $q->execute([$b, $now - $window]);
+    if ((int) $q->fetchColumn() >= $max) return false;
+    db()->prepare('INSERT INTO hits(bucket,ts) VALUES(?,?)')->execute([$b, $now]);
+  } catch (Throwable $e) { /* storage problem: never block real people */ }
+  return true;
 }

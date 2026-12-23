@@ -2,7 +2,10 @@
 /* Oboa Fest — organisers' page: masterclass applications (with status) and volunteers. */
 require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
+session_set_cookie_params(['lifetime' => 0, 'path' => dirname($_SERVER['SCRIPT_NAME']) . '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: frame-ancestors 'none'");
 header('X-Robots-Tag: noindex');
 // One-time cleanup: older mailer versions wrote the encoded SMTP login into the log.
 $__lf = __DIR__ . '/data/error.log';
@@ -14,6 +17,7 @@ if (!ADMIN_HASH && ADMIN_PASSWORD === '') { http_response_code(503); exit('Set A
 if (isset($_GET['logout'])) { session_destroy(); header('Location: admin.php'); exit; }
 if (!empty($_POST['password'])) {
   usleep(600000);
+  if (!rate_ok('login', 10, 900)) { http_response_code(429); exit('Previše pokušaja. Pokušaj ponovo za 15 minuta.'); }
   if (pw_ok($_POST['password'])) { session_regenerate_id(true); $_SESSION['ok'] = 1; $_SESSION['csrf'] = bin2hex(random_bytes(16)); }
   header('Location: admin.php'); exit;
 }
@@ -44,9 +48,10 @@ if ($in && isset($_GET['csv'])) {
   foreach ($rows as $r) foreach (json_decode($r['data'], true) ?: [] as $k => $v) $keys[$k] = 1;
   $base = $t === 'applications' ? ['code','status','note','created'] : ['created'];
   fputcsv($out, array_merge($base, array_keys($keys)));
+  $cell = fn($v) => preg_match('/^(=|@|\t|\r|[+\-](?![\d\s(]))/', (string) $v) ? "'" . $v : $v;   // Excel formula injection
   foreach ($rows as $r) { $d = json_decode($r['data'], true) ?: [];
-    fputcsv($out, array_merge(array_map(fn($b) => $b === 'created' ? fdate($r[$b], true) : $r[$b], $base),
-      array_map(fn($k) => $k === 'dob' ? fdate($d[$k] ?? '') : ($d[$k] ?? ''), array_keys($keys)))); }
+    fputcsv($out, array_map($cell, array_merge(array_map(fn($b) => $b === 'created' ? fdate($r[$b], true) : $r[$b], $base),
+      array_map(fn($k) => $k === 'dob' ? fdate($d[$k] ?? '') : ($d[$k] ?? ''), array_keys($keys))))); }
   exit;
 }
 ?><!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

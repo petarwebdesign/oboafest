@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('{"ok
 if (!empty($_POST['website'])) { exit('{"ok":true}'); }           // honeypot
 $form = $_POST['form'] ?? '';
 if (!isset($TO[$form])) { http_response_code(400); exit('{"ok":false}'); }
+if (!rate_ok('submit', 8, 600)) { http_response_code(429); flog('rate limit: too many submissions from one address'); exit('{"ok":false,"error":"rate"}'); }
 
 $email = filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL);
 if (!$email) { http_response_code(422); exit('{"ok":false,"error":"email"}'); }
@@ -20,7 +21,7 @@ if (!$email) { http_response_code(422); exit('{"ok":false,"error":"email"}'); }
 $skip = ['form','_subject','website'];
 $fields = [];
 foreach ($_POST as $k => $v) {
-  if (in_array($k, $skip, true)) continue;
+  if (in_array($k, $skip, true) || !preg_match('/^[a-z_]{1,32}$/', (string) $k) || count($fields) >= 40) continue;
   $fields[$k] = trim(mb_substr(is_array($v) ? implode(', ', $v) : (string)$v, 0, 5000));
 }
 $name = $fields['name'] ?? $email;

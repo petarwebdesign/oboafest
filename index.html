@@ -39,7 +39,7 @@
    COLOUR and TYPE: white and black, festival red var(--red) as the one accent; DM Sans 700 with tight tracking
    LAYOUT: 1140px column, left text / right picture hero, pill cards, rounded panels, 4-column footer */
 :root{color-scheme:light;--bg:#F5F5F5;--card:#FFFFFF;--ink:#0A0A0A;--muted:rgb(10 10 10/.62);--soft:#EDEDED;--line:#E2E2E2;--line2:#C8C8C8;
---red:#FF6A3D;--red2:#F2552A;--redTxt:#C2410C;--redInk:#9A3412;--redHi:#FF6A3D;--onRed:#FFFFFF;--btn:#D1431A;--btn2:#B83A16;--redLine:#FFC2AD;--redSoft:#FFE9E1;--redSoft2:#FFF4F0;--tagO:#FFE9E1;--thead:#EBEBEB;--darkbox:#111111;--inkc:10 10 10;--yel:#FF6A3D;--acc:255 106 61;
+--red:#FF6A3D;--red2:#F2552A;--redTxt:#B33A0A;--redInk:#9A3412;--redHi:#FF6A3D;--onRed:#FFFFFF;--btn:#D1431A;--btn2:#B83A16;--redLine:#FFC2AD;--redSoft:#FFE9E1;--redSoft2:#FFF4F0;--tagO:#FFE9E1;--thead:#EBEBEB;--darkbox:#111111;--inkc:10 10 10;--yel:#FF6A3D;--acc:255 106 61;
 --wood:#2B1A1C;--blue:#E9F1FF;
 --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;--max:1140px;--r:14px}
 :root[data-mode=dark]{color-scheme:dark;--bg:#0A0A0A;--card:#161616;--ink:#F5F5F5;--muted:rgb(245 245 245/.64);--soft:#1C1C1C;--line:#2A2A2A;--line2:#444444;
@@ -647,6 +647,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
  <div class="wrap cols">
   <div>
    <form class="form" id="mcForm" novalidate style="scroll-margin-top:96px">
+    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
     <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin-bottom:8px">Participation</legend>
      <div class="choice"><label><input type="radio" name="role" value="Active participant" checked> Active (playing)</label><label><input type="radio" name="role" value="Passive participant"> Passive (observing)</label></div>
     </fieldset>
@@ -803,7 +804,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <dl class="dl pay" id="pay" data-dyn></dl>
 
    <div class="ips">
-    <div class="ipsq"><img src="img/ips-qr.png" alt="NBS IPS QR code for donations to Oboa Fest" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ipsph',textContent:'IPS QR'}))"></div>
+    <div class="ipsq"><img src="img/ips-qr.png" loading="lazy" alt="NBS IPS QR code for donations to Oboa Fest" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ipsph',textContent:'IPS QR'}))"></div>
     <div><h3>Donate with NBS IPS QR</h3><p class="muted" style="margin:0 0 8px">Scan the code straight from your bank's app. Works with every bank in Serbia that supports IPS payments.</p>
      <ol class="steps"><li>Open your bank's app on your phone.</li><li>Choose IPS payment or Scan QR code.</li><li>Scan the code — the recipient details fill in automatically.</li><li>Enter the amount and confirm.</li></ol></div>
    </div>
@@ -1825,8 +1826,8 @@ document.addEventListener("change",e=>{const s=e.target.closest(".langsel");if(s
 const ICON={light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
  dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>'};
 function renderMode(){const st=oboaMode(),M=u().mode,b=$("#modeBtn");
- const SH={sr:{auto:"Tema: auto",light:"Tema: svetla",dark:"Tema: tamna"},en:{auto:"Theme: auto",light:"Theme: light",dark:"Theme: dark"}};b.textContent=(SH[lang]||SH.en)[st.pref];
- const label=M.label[st.pref]+(st.pref==="auto"?" — "+M.now[st.mode]:"");b.setAttribute("aria-label",label);b.title=label}
+ const SH={sr:{auto:"Tema: auto",light:"Tema: svetla",dark:"Tema: tamna"},en:{auto:"Theme: auto",light:"Theme: light",dark:"Theme: dark"}};const vis=(SH[lang]||SH.en)[st.pref];b.textContent=vis;
+ const label=M.label[st.pref]+(st.pref==="auto"?" — "+M.now[st.mode]:"");b.setAttribute("aria-label",vis+(st.pref==="auto"?" — "+M.now[st.mode]:""));b.title=label}
 $("#modeBtn").addEventListener("click",()=>{const order=["auto","light","dark"];let cur="auto";try{cur=localStorage.getItem("oboa-mode")||"auto"}catch(e){}
  const next=order[(order.indexOf(cur)+1)%3];try{localStorage.setItem("oboa-mode",next)}catch(e){}renderMode();toast(u().mode.label[next])});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderMode);
@@ -1989,7 +1990,7 @@ function evIcs(ev){const T=PT[lang]||PT.en,x=lang==="sr"?ev.sr:ev.en,d=ev.date.r
  else{const [y,mo,da]=ev.date.split("-").map(Number);const n=new Date(Date.UTC(y,mo-1,da+1)).toISOString().slice(0,10).replace(/-/g,"");start="DTSTART;VALUE=DATE:"+d;end="DTEND;VALUE=DATE:"+n}
  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Oboa Fest//EN","BEGIN:VEVENT","UID:"+d+"-"+ev.type+"-"+Math.abs([...x.t].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))+"@oboafest.com","DTSTAMP:"+stamp,start,end,"SUMMARY:Oboa Fest — "+x.t.replace(/[,;]/g,"\\$&"),"LOCATION:Sala Beogradske filharmonije\\, Studentski trg 11\\, Beograd","URL:https://oboafest.com/#program","END:VEVENT","END:VCALENDAR"].join("\r\n")}
 function renderThanks(){
- $("#thxLogos").innerHTML=LOGOS.map(l=>{const im=`<img src="${esc(l.src)}" alt="${esc(l.name)}" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('nol');this.remove()"><span>${esc(l.name)}</span>`;
+ $("#thxLogos").innerHTML=LOGOS.map(l=>{const im=`<img src="${esc(l.src)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('nol');this.remove()"><span>${esc(l.name)}</span>`;
   return l.url?`<a class="lg" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.name)}">${im}</a>`:`<div class="lg" title="${esc(l.name)}">${im}</div>`}).join("")}
 function renderMcMentor(){
  const sr=lang==="sr", M=MC_2027, has=!!M.mentor, x=sr?M.sr:M.en;
