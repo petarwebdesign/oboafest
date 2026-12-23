@@ -5,6 +5,8 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
+function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); }
+if (!function_exists('mb_substr')) { function mb_substr($s, $a, $l = null) { return $l === null ? substr($s, $a) : substr($s, $a, $l); } }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('{"ok":false}'); }
 if (!empty($_POST['website'])) { exit('{"ok":true}'); }           // honeypot
 $form = $_POST['form'] ?? '';
@@ -33,7 +35,7 @@ try {
     db()->prepare('INSERT INTO volunteers(email,name,data,created) VALUES(?,?,?,?)')
         ->execute([$email, $name, json_encode($fields, JSON_UNESCAPED_UNICODE), $now]);
   }
-} catch (Throwable $e) { $code = null; }
+} catch (Throwable $e) { $code = null; flog('db: ' . $e->getMessage()); }
 $stored = $code !== null || $form === 'volunteer';
 
 $lines = [];
@@ -54,6 +56,7 @@ if ($code) {
 if ($ok && $form === 'newsletter') {
   @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
 }
+if (!$ok) flog('mail() failed for form ' . $form);
 $good = $ok || ($code !== null) || ($form === 'volunteer' && $stored);
 http_response_code($good ? 200 : 500);
 echo json_encode(['ok' => $good, 'code' => $code]);
