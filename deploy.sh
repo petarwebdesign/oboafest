@@ -5,6 +5,11 @@
 #
 # Change DEPLOYPATH when moving to the main domain (/home/petarweb/public_html/).
 
+# Run from a copy: "git reset" below rewrites this file while it runs.
+if [ "$OBOA_DEPLOY_COPY" != 1 ]; then
+  T="$HOME/.oboafest-deploy-run.sh"; cp "$0" "$T" && OBOA_DEPLOY_COPY=1 exec /bin/sh "$T" "$@"
+fi
+
 REPO=/home/petarweb/repositories/oboafest
 DEPLOYPATH=/home/petarweb/of.petarwebdesign.com/
 
@@ -24,12 +29,13 @@ if command -v rsync >/dev/null 2>&1; then
     --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ "$DEPLOYPATH" || { echo "rsync failed"; exit 1; }
 else
   # No rsync on this server: copy with tar (same exclusions).
-  tar -cf - --exclude='./.git' --exclude='./.cpanel.yml' --exclude='./.gitignore' --exclude='./deploy.sh' \
-    --exclude='./forms/config.php' --exclude='./forms/data/*.sqlite*' . | (cd "$DEPLOYPATH" && tar --no-overwrite-dir -xf -) || { echo "copy failed"; exit 1; }
+  tar -cf - --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' \
+    $(ls -A | grep -v -x -e '.git' -e '.cpanel.yml' -e '.gitignore' -e 'deploy.sh') | (cd "$DEPLOYPATH" && tar --no-overwrite-dir -xf -) || { echo "copy failed"; exit 1; }
 fi
 # Web server must be able to read everything: folders 755, files 644.
-find "$DEPLOYPATH" -type d -exec chmod 755 {} + 2>/dev/null
-find "$DEPLOYPATH" -type f ! -path "*/forms/data/*" -exec chmod 644 {} + 2>/dev/null
+chmod -R u+rwX,go+rX,go-w "$DEPLOYPATH" || echo "chmod failed"
+chmod 755 "$DEPLOYPATH"
+ls -ld "$DEPLOYPATH" "$DEPLOYPATH/.htaccess" "$DEPLOYPATH/forms"
 [ -f "$DEPLOYPATH/forms/config.php" ] || cp "$DEPLOYPATH/forms/config.sample.php" "$DEPLOYPATH/forms/config.php"
 git rev-parse HEAD > "$STAMP"
 echo "$(date '+%Y-%m-%d %H:%M') deployed $(git rev-parse --short HEAD)" >> "$REPO/../oboafest-deploy.log"
