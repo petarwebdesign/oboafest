@@ -25,7 +25,7 @@ if command -v rsync >/dev/null 2>&1; then
 else
   # No rsync on this server: copy with tar (same exclusions).
   tar -cf - --exclude='./.git' --exclude='./.cpanel.yml' --exclude='./.gitignore' --exclude='./deploy.sh' \
-    --exclude='./forms/config.php' --exclude='./forms/data/*.sqlite*' . | (cd "$DEPLOYPATH" && tar -xf -) || { echo "copy failed"; exit 1; }
+    --exclude='./forms/config.php' --exclude='./forms/data/*.sqlite*' . | (cd "$DEPLOYPATH" && tar --no-overwrite-dir -xf -) || { echo "copy failed"; exit 1; }
 fi
 # Web server must be able to read everything: folders 755, files 644.
 find "$DEPLOYPATH" -type d -exec chmod 755 {} + 2>/dev/null
