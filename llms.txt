@@ -6,23 +6,23 @@ The site is a single-page app available in Serbian, English, German, French, Spa
 
 ## Festival 2027
 
-- [Masterclass and application](https://oboafest.com/#masterclass): 10 places for active participants, fee 220 EUR, two lessons with the mentor, final concerts, diploma, piano accompanist. Passive participation is also possible.
-- [Programme 2027](https://oboafest.com/#program): masterclass days, mentor recital, final concerts, reed workshops, daily instrument exhibition 10:00–16:00.
-- [Ljubiša Petruševski Prize](https://oboafest.com/#award): awarded since 2022 to the most promising young oboist of the masterclass; the winner gives a recital opening the next festival.
+- [Masterclass and application](https://oboafest.com/masterclass/): 10 places for active participants, fee 220 EUR, two lessons with the mentor, final concerts, diploma, piano accompanist. Passive participation is also possible.
+- [Programme 2027](https://oboafest.com/program/): masterclass days, mentor recital, final concerts, reed workshops, daily instrument exhibition 10:00–16:00.
+- [Ljubiša Petruševski Prize](https://oboafest.com/award/): awarded since 2022 to the most promising young oboist of the masterclass; the winner gives a recital opening the next festival.
 
 ## About
 
-- [About the festival](https://oboafest.com/#about)
-- [Archive of all editions 2018–2026](https://oboafest.com/#archive)
-- [Mentors](https://oboafest.com/#mentors)
-- [Press](https://oboafest.com/#press)
-- [Gallery](https://oboafest.com/#gallery)
-- [Partners and supporters](https://oboafest.com/#partners)
+- [About the festival](https://oboafest.com/about/)
+- [Archive of all editions 2018–2026](https://oboafest.com/archive/)
+- [Mentors](https://oboafest.com/mentors/)
+- [Press](https://oboafest.com/press/)
+- [Gallery](https://oboafest.com/gallery/)
+- [Partners and supporters](https://oboafest.com/partners/)
 
 ## Practical
 
 - Venue: Belgrade Philharmonic Hall, Studentski trg 11, Belgrade, Serbia
-- [Visiting Belgrade](https://oboafest.com/#belgrade)
-- [Support the festival](https://oboafest.com/#donate)
-- [Contact](https://oboafest.com/#contact): info@oboafest.com
-- [Privacy](https://oboafest.com/#privacy)
+- [Visiting Belgrade](https://oboafest.com/belgrade/)
+- [Support the festival](https://oboafest.com/donate/)
+- [Contact](https://oboafest.com/contact/): info@oboafest.com
+- [Privacy](https://oboafest.com/privacy/)

@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://oboafest.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://oboafest.com/about/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/program/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://oboafest.com/archive/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://oboafest.com/award/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/mentors/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/gallery/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/privacy/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/belgrade/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/press/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/presskit/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/reviews/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/masterclass/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://oboafest.com/donate/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/partners/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://oboafest.com/contact/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

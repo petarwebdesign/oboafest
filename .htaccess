@@ -7,6 +7,9 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Each page has its own address (/masterclass/ …) served by page.php with the right title and description
+RewriteRule ^$ page.php [L]
+RewriteRule ^(about|program|archive|award|mentors|gallery|privacy|belgrade|press|presskit|reviews|masterclass|donate|partners|contact)/?$ page.php?p=$1 [L,QSA]
 # Old WordPress addresses go to the home page
 # (not for files such as llms.txt or /.well-known/*: those must return a real 404)
 RewriteCond %{REQUEST_URI} !^/\.well-known/

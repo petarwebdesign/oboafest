@@ -104,7 +104,7 @@ $ok = send_mail($TO[$form], $subject, implode("\n", $lines), $email, $nhtml);
 // 2) Confirmation to the applicant, with the code for checking the status
 if ($code) {
   $first = trim(explode(' ', $name)[0]);
-  $statusUrl = SITE_URL . '?status=' . $code . '#masterclass';
+  $statusUrl = SITE_URL . 'masterclass/?status=' . $code;
   if ($elang === 'sr') {
     $subj2 = 'Prijava za masterklas je primljena — ' . $code;
     $txt = "Zdravo $first,\n\nhvala na prijavi za masterklas Oboa Fest 10 (Beograd, 28. jun – 1. jul 2027).\n"

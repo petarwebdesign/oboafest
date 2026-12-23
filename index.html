@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oboa Fest</title>
 <meta name="description" content="Oboa Fest — međunarodni festival oboe u Beogradu od 2018. Masterklas sa vodećim oboistima Evrope, besplatni koncerti u Sali Beogradske filharmonije i arhiva devet izdanja.">
@@ -17,6 +18,7 @@
 <meta property="og:locale" content="sr_RS"><meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Oboa Fest","alternateName":"Međunarodni festival oboe Beograd","url":"https://oboafest.com/","logo":"https://oboafest.com/icons/icon-512.png","email":"info@oboafest.com","foundingDate":"2018","address":{"@type":"PostalAddress","streetAddress":"Studentski trg 11","addressLocality":"Beograd","addressCountry":"RS"},"parentOrganization":{"@type":"Organization","name":"Udruženje Ljubitelji klasične muzike"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Festival","name":"Oboa Fest 10 — međunarodni festival oboe","alternateName":"Oboa Fest 2027","startDate":"2027-06-28","endDate":"2027-07-01","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","isAccessibleForFree":true,"description":"Deseti međunarodni festival oboe u Beogradu: masterklas sa Philippeom Tondreom (Philadelphia Orchestra), besplatni koncerti, radionice pravljenja piskova i izložba instrumenata.","image":["https://oboafest.com/img/og.jpg"],"url":"https://oboafest.com/program/","location":{"@type":"Place","name":"Sala Beogradske filharmonije","address":{"@type":"PostalAddress","streetAddress":"Studentski trg 11","addressLocality":"Beograd","addressCountry":"RS"}},"organizer":{"@type":"Organization","name":"Oboa Fest","url":"https://oboafest.com/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"RSD","availability":"https://schema.org/InStock","url":"https://oboafest.com/program/","validFrom":"2026-12-01"},"performer":{"@type":"Person","name":"Philippe Tondre"},"subEvent":[{"@type":"EducationEvent","name":"Masterklas Oboa Fest 10 — Philippe Tondre","startDate":"2027-06-28","endDate":"2027-07-01","url":"https://oboafest.com/masterclass/","location":{"@type":"Place","name":"Sala Beogradske filharmonije","address":{"@type":"PostalAddress","streetAddress":"Studentski trg 11","addressLocality":"Beograd","addressCountry":"RS"}},"offers":{"@type":"Offer","price":"220","priceCurrency":"EUR","url":"https://oboafest.com/masterclass/"}}]}</script>
 <meta name="theme-color" content="#F5F5F5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -1883,7 +1885,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderMode
 
 /* ---------- router ---------- */
 const PAGES=["home","about","program","archive","award","mentors","gallery","privacy","belgrade","press","presskit","reviews","masterclass","donate","partners","contact"];
-const cur=()=>{const p=location.hash.slice(1);return PAGES.includes(p)?p:"home"};
+/* Pages live at their own addresses (/masterclass/ …). Old links with #masterclass still work. */
+const pagePath=p=>p==="home"?"/":"/"+p+"/";
+const cur=()=>{const seg=location.pathname.replace(/^\/+|\/+$/g,"").split("/").pop();if(PAGES.includes(seg))return seg;const h=location.hash.slice(1);return PAGES.includes(h)?h:"home"};
+function goPage(p,replace){const url=pagePath(p)+location.search.replace(/[?&]status=[^&]*/,"").replace(/^&/,"?");try{history[replace?"replaceState":"pushState"](null,"",url)}catch(e){location.hash="#"+p;return}route()}
 function route(){
  const p=cur();if(langReady)renderPage(p);
  $$("[data-page]").forEach(s=>s.hidden=s.dataset.page!==p);
@@ -1894,7 +1899,20 @@ function route(){
  {const tt=u().titles[p];document.title=XL()?(trText(tt)??tt):tt;} closeSheets(); window.scrollTo(0,0);
  if(p==="donate") requestAnimationFrame(()=>$("#bar i").style.width=Math.min(100,DONATIONS.raised/DONATIONS.goal*100)+"%");
 }
-window.addEventListener("hashchange",route);
+window.addEventListener("popstate",route);
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(PAGES.includes(h))goPage(h,true)});
+/* Old #page links (emails, bookmarks): move to the real address */
+{const h=location.hash.slice(1);if(PAGES.includes(h)){try{history.replaceState(null,"",pagePath(h)+location.search)}catch(e){}}}
+/* Links like href="#archive" open the page; other #id links scroll to that part of the page */
+document.addEventListener("click",e=>{
+ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest('a[href^="#"]');if(!a)return;
+ const id=a.getAttribute("href").slice(1);
+ if(a.dataset.goto){if(PAGES.includes(id)&&cur()!==id)goPage(id);return}
+ e.preventDefault();if(!id)return;
+ if(PAGES.includes(id)){if(cur()!==id)goPage(id);else window.scrollTo(0,0);return}
+ const t=document.getElementById(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+});
 
 /* ---------- sheets ---------- */
 function closeSheets(){$$(".sheet").forEach(s=>s.hidden=true)}
@@ -2212,8 +2230,8 @@ $("#icsBtn")?.addEventListener("click",()=>{const b=new Blob([icsFile()],{type:"
 /* Link from the confirmation email: ?status=CODE#masterclass → status box with the code filled in */
 (function(){let c="";try{c=(new URLSearchParams(location.search).get("status")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)}catch(e){}
  if(!c)return;const go=()=>{const w=$("#stWrap");if(!w||w.hidden){return setTimeout(go,300)}$("#stCode").value=c;w.scrollIntoView({block:"start"});const em=$("#stEmail");if(em&&!em.value)em.focus({preventScroll:true});
-  try{history.replaceState(null,"",location.pathname+"#masterclass")}catch(e){}};
- if(cur()!=="masterclass")location.hash="#masterclass";setTimeout(go,400)})();
+  try{history.replaceState(null,"",pagePath("masterclass"))}catch(e){}};
+ if(cur()!=="masterclass")goPage("masterclass",true);setTimeout(go,400)})();
 /* Public list of selected participants (forms/list.php), shown only when published in admin */
 function renderSelected(){const w=$("#selWrap");if(!w||!FORM_ENDPOINT||w.dataset.done)return;w.dataset.done=1;
  whenNear(w.previousElementSibling||w.parentElement,()=>fetch(FORM_ENDPOINT.replace("submit.php","list.php"),{cache:"no-cache",priority:"low"}).then(r=>r.ok?r.json():null).then(d=>{
@@ -2358,7 +2376,7 @@ function renderDonors(){
  const tot=D.budget.reduce((s,b)=>s+b[2],0);
  $("#budget").innerHTML=D.budget.map(([en,s2,v])=>`<li><span>${esc(sr?s2:en)}</span><b>${esc(rsd(v))}</b><i><span style="width:${(v/tot*100).toFixed(1)}%"></span></i></li>`).join("")+`<li class="tot"><span>${sr?"Ukupno":"Total"}</span><b>${esc(rsd(tot))}</b></li>`;
 }
-$("#shareDon").addEventListener("click",async()=>{const url=location.origin+location.pathname+"#donate";try{if(navigator.share){await navigator.share({title:"Oboa Fest",url});return}await navigator.clipboard.writeText(url);toast(u().copied)}catch(e){}});
+$("#shareDon").addEventListener("click",async()=>{const url=location.origin+"/donate/";try{if(navigator.share){await navigator.share({title:"Oboa Fest",url});return}await navigator.clipboard.writeText(url);toast(u().copied)}catch(e){}});
 $("#amounts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;amt=+b.dataset.a;$("#customAmt").value="";$$("#amounts button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderPay()});
 $("#customAmt").addEventListener("input",e=>{const v=Math.round(+e.target.value);if(v>0){amt=v;$$("#amounts button").forEach(x=>x.setAttribute("aria-pressed","false"));renderPay()}});
 

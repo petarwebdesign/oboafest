@@ -18,7 +18,7 @@ function status_mail(array $app, string $status, string $note): bool {
   $L = (($d['lang'] ?? 'sr') === 'sr') ? 'sr' : 'en';
   $first = trim(explode(' ', $app['name'])[0]);
   $label = statuses()[$status][$L] ?? $status;
-  $url = SITE_URL . '?status=' . $app['code'] . '#masterclass';
+  $url = SITE_URL . 'masterclass/?status=' . $app['code'];
   $T = $L === 'sr' ? [
     'subj' => 'Masterklas Oboa Fest 10 — ' . $label, 'h1' => 'Novost o tvojoj prijavi', 'hi' => 'Zdravo ', 'intro' => 'status tvoje prijave za masterklas Oboa Fest 10 je promenjen:',
     'st' => 'Novi status', 'note' => 'Poruka organizatora', 'btn' => 'Pogledaj status prijave', 'q' => 'Imaš pitanje? Samo odgovori na ovaj mejl.', 'bye' => 'Pozdrav,<br><b>Oboa Fest tim</b>',
