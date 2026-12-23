@@ -15,6 +15,8 @@ function db(): PDO {
   $pdo->exec('CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS volunteers(
     id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, name TEXT, data TEXT, created TEXT)');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS messages(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, form TEXT, email TEXT, name TEXT, data TEXT, created TEXT, sent INTEGER DEFAULT 0)');
   return $pdo;
 }
 function new_code(): string {
@@ -61,4 +63,21 @@ function statuses(): array {
   $s = STATUSES;
   $s['deposit'] = ['en' => 'Payment received — place confirmed', 'sr' => 'Uplata je primljena — mesto je potvrđeno'];
   return $s;
+}
+
+/* Send the JSON answer to the browser now and keep working (emails, team app) in the background. */
+function respond_early(string $json): void {
+  ignore_user_abort(true);
+  @set_time_limit(90);
+  if (function_exists('apache_setenv')) @apache_setenv('no-gzip', '1');
+  @ini_set('zlib.output_compression', '0');
+  while (ob_get_level() > 0) @ob_end_clean();
+  header('Content-Type: application/json; charset=utf-8');
+  header('Content-Encoding: none');
+  header('Connection: close');
+  header('Content-Length: ' . strlen($json));
+  echo $json;
+  if (function_exists('fastcgi_finish_request')) { fastcgi_finish_request(); return; }
+  if (function_exists('litespeed_finish_request')) { litespeed_finish_request(); return; }
+  @flush();
 }

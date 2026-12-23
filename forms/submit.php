@@ -37,9 +37,20 @@ try {
   } elseif ($form === 'volunteer') {
     db()->prepare('INSERT INTO volunteers(email,name,data,created) VALUES(?,?,?,?)')
         ->execute([$email, $name, json_encode($fields, JSON_UNESCAPED_UNICODE), $now]);
+    $stored = true;
+  } else {
+    db()->prepare('INSERT INTO messages(form,email,name,data,created) VALUES(?,?,?,?,?)')
+        ->execute([$form, $email, $name, json_encode($fields, JSON_UNESCAPED_UNICODE), $now]);
+    $msgId = (int) db()->lastInsertId();
+    $stored = true;
   }
-} catch (Throwable $e) { $code = null; flog('db: ' . $e->getMessage()); }
-$stored = $code !== null || $form === 'volunteer';
+} catch (Throwable $e) { if ($form === 'masterclass') $code = null; flog('db: ' . $e->getMessage()); }
+$stored = ($stored ?? false) || $code !== null;
+if ($form === 'newsletter') @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
+
+// Saved safely: answer the visitor right away; emails and the team-app copy continue in the background.
+$early = false;
+if ($stored) { respond_early(json_encode(['ok' => true, 'code' => $code])); $early = true; }
 
 // Copy masterclass applications into the team app (server to server, so no CORS is needed).
 // The browser also tries the same; the team app ignores the second copy (same email).
@@ -126,10 +137,9 @@ if ($code) {
   $cok = send_mail($email, $subj2, $txt, $TO['masterclass'], $html);
   flog(($cok ? 'confirmation sent' : 'confirmation NOT sent') . ' to applicant (code ' . $code . ')');
 }
-if ($ok && $form === 'newsletter') {
-  @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
-}
+if ($ok && !empty($msgId)) { try { db()->prepare('UPDATE messages SET sent=1 WHERE id=?')->execute([$msgId]); } catch (Throwable $e) {} }
 flog(($ok ? 'notification sent' : 'notification NOT sent') . ' for form ' . $form . ($code ? ' (code ' . $code . ')' : ''));
-$good = $ok || ($code !== null) || ($form === 'volunteer' && $stored);
+if ($early) exit;
+$good = $ok || ($code !== null) || $stored;
 http_response_code($good ? 200 : 500);
 echo json_encode(['ok' => $good, 'code' => $code]);

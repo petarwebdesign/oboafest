@@ -118,6 +118,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
 .chk{margin:0 0 8px;font-size:13px;line-height:1.9}.chk span{display:inline-block;margin-right:10px}.chk .ok{color:#1E7A3C}.chk .no{color:#B3261E;font-weight:700}.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
 .s-deposit{background:#FFF4E5}.s-selected{background:#EAF7EE}.s-declined{background:#F7F7F7;color:#777}.s-waitlist{background:#F0F4FF}
 .cnt{color:#666;font-size:14px}
+.msgs table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}.msgs th,.msgs td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid #eee}
 .pubbox{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #E2E2E2;border-radius:12px;padding:14px 16px;margin:0 0 18px}.pubbox.on{border-color:#BFE3CB;background:#F3FBF5}.pubbox small{color:#666}button.ghost{background:#fff;color:#111;border:1px solid #C8C8C8}
 .ntf{display:block;margin-top:6px;font-size:13px;color:#555}.flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 </style></head><body>
@@ -153,6 +154,18 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   <p><?= h($info) ?></p>
   <?php if (!empty($_SESSION['smtpres'])) { echo '<p><b>' . h($_SESSION['smtpres']) . '</b></p>'; unset($_SESSION['smtpres']); } ?>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form>
+ </details>
+ <?php $msgs = []; try { $msgs = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+   $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti']; ?>
+ <details class="elog msgs"><summary>Poruke sa sajta (<?= count($msgs) ?>)</summary>
+  <?php if (!$msgs): ?><p class="muted">Još nema poruka.</p><?php else: ?>
+  <table><thead><tr><th>Datum</th><th>Vrsta</th><th>Od</th><th>Poruka</th><th>Mejl timu</th></tr></thead><tbody>
+  <?php foreach ($msgs as $m): $d = json_decode($m['data'], true) ?: []; ?>
+   <tr><td><?= h(fdate($m['created'], true)) ?></td><td><?= h($FN[$m['form']] ?? $m['form']) ?></td>
+    <td><b><?= h($m['name']) ?></b><br><a href="mailto:<?= h($m['email']) ?>"><?= h($m['email']) ?></a></td>
+    <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
+    <td><?= $m['sent'] ? 'poslat' : '<span style="color:#B3261E">nije poslat</span>' ?></td></tr>
+  <?php endforeach; ?></tbody></table><?php endif; ?>
  </details>
  <?php if (!empty($_SESSION['flash'])) { echo '<p class="flash">' . h($_SESSION['flash']) . '</p>'; unset($_SESSION['flash']); } ?>
  <?php $pub = setting('list_published') === '1';
