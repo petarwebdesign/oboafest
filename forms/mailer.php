@@ -17,8 +17,10 @@ function send_mail(string $to, string $subject, string $body, string $replyTo = 
 
 function smtp_send(string $to, string $subj, string $body, string $hdr): bool {
   global $FROM;
-  $port = (int) SMTP_PORT;
-  $host = ($port === 465 ? 'ssl://' : 'tcp://') . SMTP_HOST . ':' . $port;
+  $port  = (int) SMTP_PORT;
+  // Same server: 'localhost' talks to the local mail server directly, no TLS needed.
+  $local = in_array(strtolower(SMTP_HOST), ['localhost', '127.0.0.1'], true);
+  $host  = ($port === 465 && !$local ? 'ssl://' : 'tcp://') . SMTP_HOST . ':' . $port;
   $ctx  = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
   $s = @stream_socket_client($host, $errno, $err, 15, STREAM_CLIENT_CONNECT, $ctx);
   if (!$s) throw new RuntimeException("connect $host: $err");
@@ -30,7 +32,7 @@ function smtp_send(string $to, string $subj, string $body, string $hdr): bool {
   $me = $_SERVER['SERVER_NAME'] ?? 'localhost';
   $cmd(null, 220);
   $cmd("EHLO $me", 250);
-  if ($port !== 465) {
+  if ($port !== 465 && !$local) {
     $cmd('STARTTLS', 220);
     if (!stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) throw new RuntimeException('STARTTLS failed');
     $cmd("EHLO $me", 250);
