@@ -1271,6 +1271,7 @@ a.lg:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgb(0 0 0/.35
 .pev h3{font-size:18px;margin:0 0 4px}
 .pdates{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 26px;padding:18px 22px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:0 14px 14px 0}.pdates b{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em}.pdates span{color:var(--muted);font-size:15px}.pev p{margin:0;color:var(--muted);font-size:15px}.pev .pwho{margin-top:6px;color:var(--ink)}
 .pcal{min-height:40px;font-size:14px;padding:0 14px;white-space:nowrap}
+.pdcal{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.pdates{align-items:center}
 .pfoot{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:28px;margin-top:8px}
 @media(max-width:760px){.pday{grid-template-columns:1fr;gap:12px}.pev{grid-template-columns:minmax(0,1fr)}.pcal{grid-column:1/-1}}
 .chatmain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:clamp(22px,3.4vw,36px)}
@@ -2090,7 +2091,7 @@ function renderProgram(){
    ${e.date?`<button class="btn line pcal" type="button" data-evi="${e.i}">${esc(T.cal)}</button>`:""}</article>`};
  const body=groups.map(g=>{const h=g.k?dayLbl(g.k):null;return `<section class="pday"><div class="pdh">${h?`<b>${esc(h.d)}</b><span>${esc(h.w)}</span>`:`<b>${esc(T.tba)}</b>`}</div><div class="pevs">${g.items.map(card).join("")}</div></section>`}).join("");
  $("#progPage").innerHTML=`${PROGRAM_DRAFT?`<div class="pdraft">${esc(T.draft)}</div>`:""}
-  ${FEST_2027.start?`<div class="pdates"><b>${esc(fmtRange(FEST_2027.start,FEST_2027.end))}</b><span>${esc(T.hall)}</span></div>`:""}
+  ${FEST_2027.start?`<div class="pdates"><b>${esc(fmtRange(FEST_2027.start,FEST_2027.end))}</b><span>${esc(T.hall)}</span><span class="pdcal"><button class="btn line pcal" type="button" id="festIcs">${esc(T.cal)}</button><a class="btn line pcal" href="${esc(gcalFest())}" target="_blank" rel="noopener">Google Calendar</a></span></div>`:""}
   <div class="lswrap"><h2>${esc(lang==="sr"?"Satnica po danima":"Schedule day by day")}</h2><div class="ls" id="lsProg"></div></div>
   ${myProgramHTML()}
   ${body}
@@ -2217,8 +2218,12 @@ const fmtDate=d=>{if(!d)return "";const [y,m,dd]=d.split("-").map(Number);return
 function renderDates(){if(!$("#dates"))return;
  const T=xt(),F=FEST_2027;
  $("#dates").innerHTML=[["deadline",T.deadline],["start",T.start],["end",T.end]].map(([k,l])=>`<div><b>${esc(F[k]?fmtDate(F[k]):T.tba)}</b><span>${esc(l)}</span></div>`).join("");
- $("#icsBtn").hidden=!(F.start||F.deadline);
+ const ib=$("#icsBtn");if(ib)ib.hidden=!(F.start||F.deadline);
 }
+/* Whole festival in a calendar: .ics file (phone, Outlook, Apple) or Google Calendar */
+function gcalFest(){const F=FEST_2027,d=x=>x.replace(/-/g,""),e=(()=>{const [y,m,dd]=(F.end||F.start).split("-").map(Number);return new Date(Date.UTC(y,m-1,dd+1)).toISOString().slice(0,10).replace(/-/g,"")})();
+ return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(xt().ics||"Oboa Fest 10")+"&dates="+d(F.start)+"/"+e+"&location="+encodeURIComponent("Sala Beogradske filharmonije, Studentski trg 11, Beograd")+"&details="+encodeURIComponent("https://oboafest.com/program/")}
+document.addEventListener("click",e=>{if(!e.target.closest("#festIcs"))return;const b=new Blob([icsFile()],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="oboafest-2027.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 function icsFile(){
  const F=FEST_2027,T=xt(),d=s=>s.replace(/-/g,""),nx=s=>{const [y,m,dd]=s.split("-").map(Number);const t=new Date(Date.UTC(y,m-1,dd+1));return t.toISOString().slice(0,10).replace(/-/g,"")};
  const ev=[];const stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
