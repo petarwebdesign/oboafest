@@ -11,6 +11,34 @@ header('X-Robots-Tag: noindex');
 $__lf = __DIR__ . '/data/error.log';
 if (is_file($__lf)) { $__t = file_get_contents($__lf); $__c = preg_replace('/smtp: [A-Za-z0-9+\/]{6,}={0,2} (\d{3})/', 'smtp: AUTH $1', $__t); if ($__c !== $__t) file_put_contents($__lf, $__c, LOCK_EX); }
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+/** Email to the applicant about a new status, in the language they applied in. */
+function status_mail(array $app, string $status, string $note): bool {
+  global $TO;
+  $d = json_decode($app['data'], true) ?: [];
+  $L = (($d['lang'] ?? 'sr') === 'sr') ? 'sr' : 'en';
+  $first = trim(explode(' ', $app['name'])[0]);
+  $label = STATUSES[$status][$L] ?? $status;
+  $url = SITE_URL . '?status=' . $app['code'] . '#masterclass';
+  $T = $L === 'sr' ? [
+    'subj' => 'Masterklas Oboa Fest 10 — ' . $label, 'h1' => 'Novost o tvojoj prijavi', 'hi' => 'Zdravo ', 'intro' => 'status tvoje prijave za masterklas Oboa Fest 10 je promenjen:',
+    'st' => 'Novi status', 'note' => 'Poruka organizatora', 'btn' => 'Pogledaj status prijave', 'q' => 'Imaš pitanje? Samo odgovori na ovaj mejl.', 'bye' => 'Pozdrav,<br><b>Oboa Fest tim</b>',
+    'extra' => ['selected' => 'Čestitamo! Da potvrdiš mesto, uplati kaparu od 50 € — podaci za uplatu su na strani Masterklas.', 'deposit' => 'Hvala, kapara je evidentirana i mesto ti je sačuvano. Raspored časova stiže pre festivala.', 'waitlist' => 'Javićemo ti se odmah ako se oslobodi mesto.', 'declined' => 'Hvala ti na prijavi — nadamo se da se vidimo na koncertima festivala, ulaz je slobodan.']
+  ] : [
+    'subj' => 'Oboa Fest 10 masterclass — ' . $label, 'h1' => 'An update on your application', 'hi' => 'Hello ', 'intro' => 'the status of your application for the Oboa Fest 10 masterclass has changed:',
+    'st' => 'New status', 'note' => 'Message from the organisers', 'btn' => 'View application status', 'q' => 'Any questions? Just reply to this email.', 'bye' => 'Best regards,<br><b>The Oboa Fest team</b>',
+    'extra' => ['selected' => 'Congratulations! To confirm your place, please pay the 50 € deposit — payment details are on the Masterclass page.', 'deposit' => 'Thank you, your deposit is recorded and your place is reserved. The lesson schedule will follow before the festival.', 'waitlist' => 'We will let you know straight away if a place becomes free.', 'declined' => 'Thank you for applying — we hope to see you at the festival concerts, admission is free.']
+  ];
+  $extra = $T['extra'][$status] ?? '';
+  $txt = $T['hi'] . $first . ",\n\n" . $T['intro'] . "\n\n" . $label . "\n\n" . ($extra ? $extra . "\n\n" : '') . ($note !== '' ? $T['note'] . ":\n" . $note . "\n\n" : '')
+       . $url . "\n\n" . strip_tags(str_replace('<br>', "\n", $T['bye'])) . "\n";
+  $html = email_layout($label,
+    email_h1($T['h1']) . email_p(e_h($T['hi'] . $first) . ',') . email_p(e_h($T['intro']))
+    . email_status($T['st'], $label)
+    . ($extra ? email_p(e_h($extra)) : '')
+    . ($note !== '' ? email_rows([$T['note'] => $note]) : '')
+    . email_button($url, $T['btn']) . email_p($T['q'], true) . email_p($T['bye']), $L);
+  return send_mail($app['email'], $T['subj'], $txt, $TO['masterclass'], $html);
+}
 function pw_ok($p){ if (ADMIN_HASH) return password_verify($p, ADMIN_HASH); return ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, $p); }
 if (!ADMIN_HASH && ADMIN_PASSWORD === '') { http_response_code(503); exit('Set ADMIN_PASSWORD or ADMIN_HASH in forms/config.php first.'); }
 
@@ -33,8 +61,21 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     header('Location: admin.php#smtp'); exit;
   }
   if (isset($_POST['id'], $_POST['status']) && isset(STATUSES[$_POST['status']])) {
+    $q = db()->prepare('SELECT * FROM applications WHERE id=?'); $q->execute([(int)$_POST['id']]); $old = $q->fetch(PDO::FETCH_ASSOC);
+    $note = mb_substr(trim($_POST['note'] ?? ''), 0, 500);
     db()->prepare('UPDATE applications SET status=?, note=?, updated=? WHERE id=?')
-        ->execute([$_POST['status'], mb_substr($_POST['note'] ?? '', 0, 500), date('c'), (int)$_POST['id']]);
+        ->execute([$_POST['status'], $note, date('c'), (int)$_POST['id']]);
+    // Tell the applicant by email when the status (or the note) changes.
+    if ($old && !empty($_POST['notify']) && ($old['status'] !== $_POST['status'] || $old['note'] !== $note)) {
+      require_once __DIR__ . '/mailer.php';
+      require_once __DIR__ . '/email_tpl.php';
+      if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('d.m.Y. H:i:s') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
+      $ok = status_mail($old, $_POST['status'], $note);
+      flog(($ok ? 'status email sent' : 'status email NOT sent') . ' (code ' . $old['code'] . ', ' . $_POST['status'] . ')');
+      $_SESSION['flash'] = $ok ? 'Mejl o promeni statusa poslat: ' . $old['name'] . ' (' . $old['email'] . ').' : 'Status je sačuvan, ali mejl nije poslat — pogledaj „Poslednje greške“.';
+    } else {
+      $_SESSION['flash'] = 'Sačuvano: ' . ($old['name'] ?? '') . '.';
+    }
   }
   header('Location: admin.php#a' . (int)($_POST['id'] ?? 0)); exit;
 }
@@ -70,6 +111,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
 .chk{margin:0 0 8px;font-size:13px;line-height:1.9}.chk span{display:inline-block;margin-right:10px}.chk .ok{color:#1E7A3C}.chk .no{color:#B3261E;font-weight:700}.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
 .s-deposit{background:#FFF4E5}.s-selected{background:#EAF7EE}.s-declined{background:#F7F7F7;color:#777}.s-waitlist{background:#F0F4FF}
 .cnt{color:#666;font-size:14px}
+.ntf{display:block;margin-top:6px;font-size:13px;color:#555}.flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 </style></head><body>
 <?php if (!$in): ?>
 <form class="login" method="post"><h1>Oboa Fest</h1><label>Lozinka<input type="password" name="password" autofocus required></label><button>Uđi</button></form>
@@ -104,6 +146,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   <?php if (!empty($_SESSION['smtpres'])) { echo '<p><b>' . h($_SESSION['smtpres']) . '</b></p>'; unset($_SESSION['smtpres']); } ?>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form>
  </details>
+ <?php if (!empty($_SESSION['flash'])) { echo '<p class="flash">' . h($_SESSION['flash']) . '</p>'; unset($_SESSION['flash']); } ?>
  <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
  <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (STATUSES as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>
@@ -114,7 +157,8 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
    <td><details><summary>Prikaži</summary><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email'])) echo '<div><b>' . h($k) . ':</b> ' . h($k === 'dob' ? fdate($v) : $v) . '</div>'; ?></details></td>
    <td><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
     <select name="status"><?php foreach (STATUSES as $k => $l) echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; ?></select>
-    <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena" maxlength="500"> <button>Sačuvaj</button></form></td></tr>
+    <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena (vidi je polaznik)" maxlength="500"> <button>Sačuvaj</button>
+    <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form></td></tr>
  <?php endforeach; if (!$apps) echo '<tr><td colspan="4">Još nema prijava.</td></tr>'; ?>
  </table>
  <div class="top"><h2>Volonteri (<?= count($vols) ?>)</h2><a href="?csv=volunteers">CSV</a></div>

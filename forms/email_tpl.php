@@ -66,3 +66,12 @@ function email_rows(array $rows): string {
   }
   return $out . '</table>';
 }
+
+/** Status line in a soft box (smaller than the code, no letter spacing). */
+function email_status(string $label, string $value): string {
+  return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 20px 0;"><tr>'
+    . '<td style="background:' . E_SOFT . ';border:1px solid ' . E_LINE . ';border-left:4px solid ' . E_ACCENT . ';border-radius:12px;padding:16px 20px;">'
+    . '<div style="font-size:12px;color:' . E_MUTED . ';text-transform:uppercase;letter-spacing:0.08em;">' . e_h($label) . '</div>'
+    . '<div style="font-size:20px;font-weight:700;line-height:1.35;color:' . E_INK . ';font-family:' . E_FONT . ';">' . e_h($value) . '</div>'
+    . '</td></tr></table>';
+}
