@@ -19,6 +19,15 @@ if (!empty($_POST['password'])) {
 }
 $in = !empty($_SESSION['ok']);
 if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+  if (isset($_POST['smtptest'])) {
+    require_once __DIR__ . '/mailer.php';
+    if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
+    $to = (defined('SMTP_USER') && SMTP_USER !== '') ? SMTP_USER : $TO['masterclass'];
+    $ok = send_mail($to, 'Oboa Fest — probni mejl', "Probni mejl sa sajta (admin).\nAko ovo čitaš, slanje radi.");
+    $last = is_file(__DIR__ . '/data/error.log') ? trim((string) array_slice(file(__DIR__ . '/data/error.log'), -1)[0]) : '';
+    $_SESSION['smtpres'] = $ok ? "Poslato na $to — proveri inbox (i spam)." : "Nije poslato. $last";
+    header('Location: admin.php#smtp'); exit;
+  }
   if (isset($_POST['id'], $_POST['status']) && isset(STATUSES[$_POST['status']])) {
     db()->prepare('UPDATE applications SET status=?, note=?, updated=? WHERE id=?')
         ->execute([$_POST['status'], mb_substr($_POST['note'] ?? '', 0, 500), date('c'), (int)$_POST['id']]);
@@ -74,6 +83,20 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   $counts = array_count_values(array_column($apps, 'status')); ?>
 <div class="w">
  <?php $lf = __DIR__ . '/data/error.log'; if (is_file($lf)) { $log = array_slice(file($lf), -8); echo '<details class="elog"><summary>Poslednje greške (forms/data/error.log)</summary><pre>' . h(implode('', $log)) . '</pre></details>'; } ?>
+ <?php
+  $sp = defined('SMTP_PASS') ? SMTP_PASS : '';
+  $info = defined('SMTP_HOST') && SMTP_HOST !== ''
+    ? 'SMTP: ' . SMTP_HOST . ':' . SMTP_PORT . ' · korisnik: ' . (SMTP_USER ?: '(prazno)') . ' · lozinka: ' . strlen($sp) . ' znakova'
+      . ($sp !== trim($sp) ? ' · UPOZORENJE: razmak na početku/kraju' : '')
+      . (preg_match('/[^\x21-\x7E]/', $sp) ? ' · sadrži razmak ili posebna/naša slova' : '')
+      . ' · pošiljalac ($FROM): ' . $FROM . ($FROM !== SMTP_USER ? ' (nije isto kao korisnik!)' : '')
+    : 'SMTP nije podešen (SMTP_HOST je prazan) — koristi se mail().';
+?>
+ <details class="elog" id="smtp"<?= !empty($_SESSION['smtpres']) ? ' open' : '' ?>><summary>Slanje mejla — provera</summary>
+  <p><?= h($info) ?></p>
+  <?php if (!empty($_SESSION['smtpres'])) { echo '<p><b>' . h($_SESSION['smtpres']) . '</b></p>'; unset($_SESSION['smtpres']); } ?>
+  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form>
+ </details>
  <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
  <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (STATUSES as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>
