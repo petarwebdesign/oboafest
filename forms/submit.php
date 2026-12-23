@@ -39,6 +39,29 @@ try {
 } catch (Throwable $e) { $code = null; flog('db: ' . $e->getMessage()); }
 $stored = $code !== null || $form === 'volunteer';
 
+// Copy masterclass applications into the team app (server to server, so no CORS is needed).
+// The browser also tries the same; the team app ignores the second copy (same email).
+if ($code && $form === 'masterclass') {
+  $timUrl = defined('TIM_APPLY_URL') ? TIM_APPLY_URL : 'https://tim.oboafest.com/apply.php';
+  if ($timUrl !== '' && function_exists('curl_init')) {
+    $age = '';
+    if (!empty($fields['dob']) && ($b = date_create($fields['dob']))) $age = (string) $b->diff(new DateTime())->y;
+    $note = array_filter(['Kod sa sajta: ' . $code,
+      !empty($fields['role']) ? 'Učešće: ' . $fields['role'] : '', !empty($fields['level']) ? 'Nivo: ' . $fields['level'] : '',
+      !empty($fields['school']) ? 'Škola: ' . $fields['school'] : '', !empty($fields['teacher']) ? 'Profesor: ' . $fields['teacher'] : '',
+      !empty($fields['dob']) ? 'Datum rođenja: ' . $fields['dob'] : '', $fields['message'] ?? '']);
+    $payload = json_encode(['name' => $name, 'email' => $email, 'phone' => $fields['phone'] ?? '', 'instrument' => 'oboa',
+      'repertoire' => $fields['repertoire'] ?? '', 'age' => $age, 'country' => $fields['country'] ?? '',
+      'message' => implode("\n", $note), 'consent' => '1', 'ts' => (int) (microtime(true) * 1000) - 60000, 'website' => ''], JSON_UNESCAPED_UNICODE);
+    $c = curl_init($timUrl);
+    curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+      CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Forwarded-For: ' . ($_SERVER['REMOTE_ADDR'] ?? '')]]);
+    $r = curl_exec($c); $hc = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
+    $j = $r ? json_decode($r, true) : null;
+    flog('team app: ' . (!empty($j['ok']) ? 'added' : 'not added (' . $hc . ') ' . mb_substr((string) ($j['error'] ?? $j['message'] ?? $r), 0, 160)) . ' (code ' . $code . ')');
+  }
+}
+
 $lines = [];
 if ($code) $lines[] = 'Code: ' . $code;
 foreach ($fields as $k => $v) $lines[] = ucfirst(str_replace('_',' ',$k)) . ': ' . $v;
