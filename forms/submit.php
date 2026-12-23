@@ -7,7 +7,7 @@ require __DIR__ . '/mailer.php';
 require __DIR__ . '/email_tpl.php';
 
 header('Content-Type: application/json; charset=utf-8');
-function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); }
+function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('d.m.Y. H:i:s') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); }
 if (!function_exists('mb_substr')) { function mb_substr($s, $a, $l = null) { return $l === null ? substr($s, $a) : substr($s, $a, $l); } }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('{"ok":false}'); }
 if (!empty($_POST['website'])) { exit('{"ok":true}'); }           // honeypot
@@ -50,7 +50,7 @@ if ($code && $form === 'masterclass') {
     $note = array_filter(['Kod sa sajta: ' . $code,
       !empty($fields['role']) ? 'Učešće: ' . $fields['role'] : '', !empty($fields['level']) ? 'Nivo: ' . $fields['level'] : '',
       !empty($fields['teacher']) ? 'Profesor: ' . $fields['teacher'] : '',
-      !empty($fields['dob']) ? 'Datum rođenja: ' . $fields['dob'] : '', $fields['message'] ?? '']);
+      !empty($fields['dob']) ? 'Datum rođenja: ' . fdate($fields['dob']) : '', $fields['message'] ?? '']);
     $payload = json_encode(['name' => $name, 'email' => $email, 'phone' => $fields['phone'] ?? '', 'instrument' => 'oboa',
       'repertoire' => $fields['repertoire'] ?? '', 'age' => $age,
       'school' => trim(($fields['school'] ?? '') . (!empty($fields['teacher']) ? ', ' . $fields['teacher'] : ''), ', '), 'country' => $fields['country'] ?? '',
@@ -77,6 +77,7 @@ if ($code) { $lines[] = 'Kod: ' . $code; $rows['Kod'] = $code; }
 foreach ($fields as $k => $v) {
   if (in_array($k, $skip, true) || $v === '') continue;
   $lab = $LABELS[$k] ?? ucfirst(str_replace('_', ' ', $k));
+  if ($k === 'dob') $v = fdate($v);
   $lines[] = $lab . ': ' . $v; $rows[$lab] = $v;
 }
 $subject = 'Oboa Fest — ' . ($FORMNAME[$form] ?? $form) . ' — ' . preg_replace('/[\r\n]+/', ' ', $name);

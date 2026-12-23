@@ -21,7 +21,7 @@ $in = !empty($_SESSION['ok']);
 if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
   if (isset($_POST['smtptest'])) {
     require_once __DIR__ . '/mailer.php';
-    if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
+    if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('d.m.Y. H:i:s') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
     $to = (defined('SMTP_USER') && SMTP_USER !== '') ? SMTP_USER : $TO['masterclass'];
     $ok = send_mail($to, 'Oboa Fest — probni mejl', "Probni mejl sa sajta (admin).\nAko ovo čitaš, slanje radi.");
     $last = is_file(__DIR__ . '/data/error.log') ? trim((string) array_slice(file(__DIR__ . '/data/error.log'), -1)[0]) : '';
@@ -37,7 +37,7 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
 if ($in && isset($_GET['csv'])) {
   $t = $_GET['csv'] === 'volunteers' ? 'volunteers' : 'applications';
   header('Content-Type: text/csv; charset=utf-8');
-  header('Content-Disposition: attachment; filename="oboafest-' . $t . '-' . date('Y-m-d') . '.csv"');
+  header('Content-Disposition: attachment; filename="oboafest-' . $t . '-' . date('d-m-Y') . '.csv"');
   $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
   $rows = db()->query("SELECT * FROM $t ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
   $keys = [];
@@ -45,7 +45,8 @@ if ($in && isset($_GET['csv'])) {
   $base = $t === 'applications' ? ['code','status','note','created'] : ['created'];
   fputcsv($out, array_merge($base, array_keys($keys)));
   foreach ($rows as $r) { $d = json_decode($r['data'], true) ?: [];
-    fputcsv($out, array_merge(array_map(fn($b) => $r[$b], $base), array_map(fn($k) => $d[$k] ?? '', array_keys($keys)))); }
+    fputcsv($out, array_merge(array_map(fn($b) => $b === 'created' ? fdate($r[$b], true) : $r[$b], $base),
+      array_map(fn($k) => $k === 'dob' ? fdate($d[$k] ?? '') : ($d[$k] ?? ''), array_keys($keys)))); }
   exit;
 }
 ?><!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,9 +104,9 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>
  <?php foreach ($apps as $a): $d = json_decode($a['data'], true) ?: []; ?>
   <tr id="a<?= (int)$a['id'] ?>" class="s-<?= h($a['status']) ?>">
-   <td><code><?= h($a['code']) ?></code><br><small><?= h(substr($a['created'], 0, 10)) ?></small></td>
+   <td><code><?= h($a['code']) ?></code><br><small><?= h(fdate($a['created'], true)) ?></small></td>
    <td><b><?= h($a['name']) ?></b><br><a href="mailto:<?= h($a['email']) ?>"><?= h($a['email']) ?></a></td>
-   <td><details><summary>Prikaži</summary><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email'])) echo '<div><b>' . h($k) . ':</b> ' . h($v) . '</div>'; ?></details></td>
+   <td><details><summary>Prikaži</summary><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email'])) echo '<div><b>' . h($k) . ':</b> ' . h($k === 'dob' ? fdate($v) : $v) . '</div>'; ?></details></td>
    <td><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
     <select name="status"><?php foreach (STATUSES as $k => $l) echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; ?></select>
     <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena" maxlength="500"> <button>Sačuvaj</button></form></td></tr>

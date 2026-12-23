@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Europe/Belgrade');
 /* SQLite storage for applications and volunteers (file in forms/data/, not web-readable). */
 function db(): PDO {
   static $pdo = null;
@@ -21,4 +22,12 @@ function new_code(): string {
     $q = db()->prepare('SELECT 1 FROM applications WHERE code=?'); $q->execute([$c]);
   } while ($q->fetchColumn());
   return $c;
+}
+
+/** Dates for people: day.month.year (dd.mm.yyyy.), with time if asked. Stored values stay ISO. */
+function fdate($v, bool $time = false): string {
+  if ($v === null || $v === '') return '';
+  $ts = is_numeric($v) ? (int) $v : strtotime((string) $v);
+  if ($ts === false) return (string) $v;
+  return date($time ? 'd.m.Y. H:i' : 'd.m.Y.', $ts);
 }
