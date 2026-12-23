@@ -9,6 +9,7 @@ REPO=/home/petarweb/repositories/oboafest
 DEPLOYPATH=/home/petarweb/of.petarwebdesign.com/
 
 STAMP=/home/petarweb/repositories/oboafest-deployed
+umask 022
 
 cd "$REPO" || exit 1
 git fetch -q origin main || exit 1
@@ -26,6 +27,9 @@ else
   tar -cf - --exclude='./.git' --exclude='./.cpanel.yml' --exclude='./.gitignore' --exclude='./deploy.sh' \
     --exclude='./forms/config.php' --exclude='./forms/data/*.sqlite*' . | (cd "$DEPLOYPATH" && tar -xf -) || { echo "copy failed"; exit 1; }
 fi
+# Web server must be able to read everything: folders 755, files 644.
+find "$DEPLOYPATH" -type d -exec chmod 755 {} + 2>/dev/null
+find "$DEPLOYPATH" -type f ! -path "*/forms/data/*" -exec chmod 644 {} + 2>/dev/null
 [ -f "$DEPLOYPATH/forms/config.php" ] || cp "$DEPLOYPATH/forms/config.sample.php" "$DEPLOYPATH/forms/config.php"
 git rev-parse HEAD > "$STAMP"
 echo "$(date '+%Y-%m-%d %H:%M') deployed $(git rev-parse --short HEAD)" >> "$REPO/../oboafest-deploy.log"
