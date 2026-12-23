@@ -58,14 +58,14 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     $ok = send_mail($to, 'Oboa Fest — probni mejl', "Probni mejl sa sajta (admin).\nAko ovo čitaš, slanje radi.");
     $last = is_file(__DIR__ . '/data/error.log') ? trim((string) array_slice(file(__DIR__ . '/data/error.log'), -1)[0]) : '';
     $_SESSION['smtpres'] = $ok ? "Poslato na $to — proveri inbox (i spam)." : "Nije poslato. $last";
-    header('Location: admin.php#smtp'); exit;
+    header('Location: admin.php?tab=settings'); exit;
   }
   if (isset($_POST['publish'])) {
     $on = $_POST['publish'] === '1';
     setting_set('list_published', $on ? '1' : '0');
     if ($on) setting_set('list_published_at', date('c'));
     $_SESSION['flash'] = $on ? 'Lista izabranih je objavljena na strani Masterklas.' : 'Lista je sklonjena sa sajta.';
-    header('Location: admin.php'); exit;
+    header('Location: admin.php?tab=apps'); exit;
   }
   if (isset($_POST['id'], $_POST['status']) && isset(STATUSES[$_POST['status']])) {
     $q = db()->prepare('SELECT * FROM applications WHERE id=?'); $q->execute([(int)$_POST['id']]); $old = $q->fetch(PDO::FETCH_ASSOC);
@@ -84,7 +84,8 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
       $_SESSION['flash'] = 'Sačuvano: ' . ($old['name'] ?? '') . '.';
     }
   }
-  header('Location: admin.php#a' . (int)($_POST['id'] ?? 0)); exit;
+  $back = preg_replace('/[^a-z0-9=&_%-]/i', '', (string)($_POST['back'] ?? 'tab=apps'));
+  header('Location: admin.php?' . $back . '#a' . (int)($_POST['id'] ?? 0)); exit;
 }
 if ($in && isset($_GET['csv'])) {
   $t = $_GET['csv'] === 'volunteers' ? 'volunteers' : 'applications';
@@ -105,33 +106,149 @@ if ($in && isset($_GET['csv'])) {
 ?><!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Oboa Fest — admin</title>
 <style>
+:root{--red:#D1431A;--line:#E4E4E4;--mut:#666}
+*{box-sizing:border-box}
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#F5F5F5;color:#0A0A0A}
-.w{max-width:1100px;margin:0 auto;padding:28px 20px 60px}h1{font-size:26px;margin:0 0 4px}h2{margin:36px 0 10px;font-size:20px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}a{color:#C2410C}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E2E2E2;border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #EDEDED;vertical-align:top}th{background:#EDEDED;font-weight:600;font-size:13px}
-details summary{cursor:pointer;color:#555}code{font:600 14px ui-monospace,monospace}
-select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid #C8C8C8;border-radius:6px}
-button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999px;background:#D1431A;color:#fff;cursor:pointer}
-.login{max-width:340px;margin:80px auto;background:#fff;border:1px solid #E2E2E2;border-radius:14px;padding:26px}
-.login input{width:100%;box-sizing:border-box;padding:10px;margin:10px 0 14px;font:inherit;border:1px solid #C8C8C8;border-radius:8px}
-.chk{margin:0 0 8px;font-size:13px;line-height:1.9}.chk span{display:inline-block;margin-right:10px}.chk .ok{color:#1E7A3C}.chk .no{color:#B3261E;font-weight:700}.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
-.s-deposit{background:#FFF4E5}.s-selected{background:#EAF7EE}.s-declined{background:#F7F7F7;color:#777}.s-waitlist{background:#F0F4FF}
-.cnt{color:#666;font-size:14px}
-.msgs table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}.msgs th,.msgs td{text-align:left;vertical-align:top;padding:8px 6px;border-top:1px solid #eee}
-.pubbox{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #E2E2E2;border-radius:12px;padding:14px 16px;margin:0 0 18px}.pubbox.on{border-color:#BFE3CB;background:#F3FBF5}.pubbox small{color:#666}button.ghost{background:#fff;color:#111;border:1px solid #C8C8C8}
-.ntf{display:block;margin-top:6px;font-size:13px;color:#555}.flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:#0A0A0A;color:#F5F5F5}
+.bar .in{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;align-items:center;gap:22px;min-height:58px;flex-wrap:wrap}
+.bar b{font-size:16px}.bar nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+.bar nav a{color:#CFCFCF;text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:600;font-size:14px}
+.bar nav a.on{background:#F5F5F5;color:#0A0A0A}.bar nav a .n{opacity:.6;font-weight:500;margin-left:4px}
+.bar nav a .warn{color:#FF8A65}.bar .out{color:#CFCFCF;font-size:14px}
+.w{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 16px}
+.stats a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit}
+.stats a b{display:block;font-size:26px;line-height:1.1}.stats a span{font-size:13px;color:var(--mut)}
+.stats a.on{border-color:#0A0A0A;box-shadow:inset 0 0 0 1px #0A0A0A}
+.stats .s-selected b{color:#1E7A3C}.stats .s-deposit b{color:#B45309}.stats .s-waitlist b{color:#3949AB}.stats .s-declined b{color:#777}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #EDEDED;vertical-align:top}
+th{background:#F0F0F0;font-weight:600;font-size:12.5px;color:#444}
+tr:last-child td{border-bottom:0}
+td small,.mut{color:var(--mut)}
+code{font:600 13.5px ui-monospace,monospace}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#EEE;color:#333;white-space:nowrap}
+.pill.s-selected{background:#E3F5E9;color:#1E7A3C}.pill.s-deposit{background:#FFF1DC;color:#9A4A06}.pill.s-waitlist{background:#E8ECFF;color:#3949AB}.pill.s-declined{background:#F0F0F0;color:#777}
+tr.s-selected td:first-child{box-shadow:inset 4px 0 #2E9D57}tr.s-deposit td:first-child{box-shadow:inset 4px 0 #E08A1E}tr.s-waitlist td:first-child{box-shadow:inset 4px 0 #5C6BC0}tr.s-declined{opacity:.7}
+details summary{cursor:pointer;color:#555;font-size:14px}
+dl.kv{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}dl.kv dt{color:var(--mut)}dl.kv dd{margin:0}
+select,input[type=text],input[type=search]{font:inherit;padding:7px 10px;border:1px solid #C8C8C8;border-radius:8px;background:#fff}
+input[type=search]{min-width:240px}
+.edit{display:grid;gap:6px}.edit .row{display:flex;gap:6px;flex-wrap:wrap}.edit input[type=text]{flex:1;min-width:160px}
+button{font:inherit;font-weight:600;padding:7px 16px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer}
+button.ghost,.btn2{background:#fff;color:#111;border:1px solid #C8C8C8;text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.ntf{font-size:13px;color:#555}
+.flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 16px}
+.pub{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px}
+.pub.on{border-color:#BFE3CB;background:#F3FBF5}.pub small{color:var(--mut)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.set{padding:18px 20px;margin:0 0 16px}.set h2{margin-bottom:10px}
+.chk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.chk span{font-size:13px;padding:4px 10px;border-radius:999px;background:#E3F5E9;color:#1E7A3C}.chk span.no{background:#FDE7E4;color:#B3261E;font-weight:700}
+pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:420px;overflow:auto;margin:0}
+.login{max-width:340px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+.login input{width:100%;padding:10px;margin:10px 0 14px;font:inherit;border:1px solid #C8C8C8;border-radius:8px}
+@media(max-width:760px){.hide-s{display:none}input[type=search]{min-width:0;width:100%}}
 </style></head><body>
 <?php if (!$in): ?>
 <form class="login" method="post"><h1>Oboa Fest</h1><label>Lozinka<input type="password" name="password" autofocus required></label><button>Uđi</button></form>
 
 <?php else:
+  $S = statuses();
+  $SHORT = ['received' => 'Nove / primljene', 'selected' => 'Izabrani', 'deposit' => 'Uplatili', 'waitlist' => 'Lista čekanja', 'declined' => 'Nisu izabrani'];
+  $ORDER = array_values(array_unique(array_merge(array_intersect(array_keys($SHORT), array_keys($S)), array_keys($S))));
   $apps = db()->query('SELECT * FROM applications ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
-  $counts = array_count_values(array_column($apps, 'status')); ?>
+  $msgs = []; try { $msgs = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 300')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+  $counts = array_count_values(array_column($apps, 'status'));
+  $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','vols','settings'], true) ? $_GET['tab'] : 'apps';
+  $dir = __DIR__ . '/data';
+  $chk = [
+    'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
+    'pdo_sqlite' => extension_loaded('pdo_sqlite'),
+    'mbstring' => extension_loaded('mbstring'),
+    'forms/data upisiv' => is_dir($dir) ? is_writable($dir) : is_writable(__DIR__),
+    'slanje mejla' => function_exists('mail') || (defined('SMTP_HOST') && SMTP_HOST !== ''),
+    'lozinka upisana' => ADMIN_PASSWORD !== '' || ADMIN_HASH !== '',
+  ];
+  $bad = in_array(false, $chk, true);
+  $unsent = count(array_filter($msgs, fn($m) => !$m['sent']));
+  $LAB = ['phone' => 'Telefon', 'country' => 'Zemlja / grad', 'dob' => 'Datum rođenja', 'level' => 'Nivo', 'role' => 'Učešće', 'school' => 'Škola / fakultet',
+    'teacher' => 'Profesor', 'repertoire' => 'Repertoar', 'message' => 'Poruka', 'pianist' => 'Pijanista', 'need_pianist' => 'Treba pijanista', 'instrument' => 'Instrument',
+    'lang' => 'Jezik', 'topic' => 'Tema', 'days' => 'Dani', 'help' => 'Pomoć', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
+  $T = fn($t, $label, $n = null, $warn = false) => '<a href="?tab=' . $t . '"' . ($tab === $t ? ' class="on"' : '') . '>' . $label
+     . ($n !== null ? '<span class="n">' . $n . '</span>' : '') . ($warn ? ' <span class="warn">●</span>' : '') . '</a>';
+?>
+<div class="bar"><div class="in"><b>Oboa Fest · admin</b>
+ <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('vols', 'Volonteri', count($vols)) . $T('settings', 'Podešavanja', null, $bad) ?></nav>
+ <a class="out" href="?logout">Odjava</a></div></div>
 <div class="w">
- <?php $lf = __DIR__ . '/data/error.log'; if (is_file($lf)) { $log = array_slice(file($lf), -8); echo '<details class="elog"><summary>Poslednje greške (forms/data/error.log)</summary><pre>' . h(implode('', $log)) . '</pre></details>'; } ?>
- <?php
+ <?php if (!empty($_SESSION['flash'])) { echo '<p class="flash">' . h($_SESSION['flash']) . '</p>'; unset($_SESSION['flash']); } ?>
+
+<?php if ($tab === 'apps'):
+  $st = isset($S[$_GET['st'] ?? '']) ? $_GET['st'] : '';
+  $q = trim((string)($_GET['q'] ?? ''));
+  $list = array_filter($apps, function ($a) use ($st, $q) {
+    if ($st !== '' && $a['status'] !== $st) return false;
+    if ($q === '') return true;
+    return mb_stripos($a['name'] . ' ' . $a['email'] . ' ' . $a['code'] . ' ' . $a['data'], $q) !== false;
+  });
+  $back = 'tab=apps' . ($st ? '&st=' . $st : '') . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+  $pub = setting('list_published') === '1';
+  $nSel = ($counts['selected'] ?? 0) + ($counts['deposit'] ?? 0); ?>
+ <div class="head"><h1>Prijave za masterklas</h1>
+  <form class="tools" method="get"><input type="hidden" name="tab" value="apps"><?php if ($st) echo '<input type="hidden" name="st" value="' . h($st) . '">'; ?>
+   <input type="search" name="q" value="<?= h($q) ?>" placeholder="Traži ime, imejl, kod, zemlju…"><button class="ghost" type="submit">Traži</button>
+   <a class="btn2" href="?csv=applications">CSV</a></form></div>
+ <div class="stats">
+  <a href="?tab=apps<?= $q !== '' ? '&q=' . h(rawurlencode($q)) : '' ?>" class="<?= $st === '' ? 'on' : '' ?>"><b><?= count($apps) ?></b><span>Sve prijave</span></a>
+  <?php foreach ($ORDER as $k): $l = $S[$k]; ?><a href="?tab=apps&st=<?= h($k) ?><?= $q !== '' ? '&q=' . h(rawurlencode($q)) : '' ?>" class="s-<?= h($k) ?><?= $st === $k ? ' on' : '' ?>"><b><?= (int)($counts[$k] ?? 0) ?></b><span><?= h($SHORT[$k] ?? $l['sr']) ?></span></a><?php endforeach; ?>
+ </div>
+ <div class="card pub<?= $pub ? ' on' : '' ?>">
+  <div><b>Lista izabranih na sajtu: <?= $pub ? 'objavljena' : 'nije objavljena' ?></b><br>
+   <small>Na strani Masterklas: ime i grad/zemlja polaznika sa statusom „Izabran/a“ ili „Uplata je primljena“ (sada <?= $nSel ?>). Imejlovi se ne prikazuju.</small></div>
+  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="publish" value="<?= $pub ? '0' : '1' ?>">
+   <button<?= $pub ? ' class="ghost"' : '' ?>><?= $pub ? 'Skloni listu' : 'Objavi listu' ?></button></form>
+ </div>
+ <?php if (!$list): ?><div class="card empty"><?= $apps ? 'Nema prijava za ovaj filter.' : 'Još nema prijava.' ?></div><?php else: ?>
+ <table><tr><th>Polaznik</th><th class="hide-s">Detalji</th><th>Status i napomena <small>(napomenu vidi polaznik)</small></th></tr>
+ <?php foreach ($list as $a): $d = json_decode($a['data'], true) ?: []; ?>
+  <tr id="a<?= (int)$a['id'] ?>" class="s-<?= h($a['status']) ?>">
+   <td><b><?= h($a['name']) ?></b> <span class="pill s-<?= h($a['status']) ?>"><?= h($SHORT[$a['status']] ?? ($S[$a['status']]['sr'] ?? $a['status'])) ?></span><br>
+    <a href="mailto:<?= h($a['email']) ?>"><?= h($a['email']) ?></a><br>
+    <small><code><?= h($a['code']) ?></code> · <?= h(fdate($a['created'], true)) ?><?= !empty($d['country']) ? ' · ' . h($d['country']) : '' ?></small></td>
+   <td class="hide-s"><details><summary>Prikaži prijavu</summary><dl class="kv"><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email','consent','website','_subject','form'], true) && $v !== '') echo '<dt>' . h($LAB[$k] ?? $k) . '</dt><dd>' . nl2br(h($k === 'dob' ? fdate($v) : $v)) . '</dd>'; ?></dl></details></td>
+   <td><form class="edit" method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>"><input type="hidden" name="back" value="<?= h($back) ?>">
+    <div class="row"><select name="status"><?php foreach ($ORDER as $k) { $l = $S[$k]; echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; } ?></select>
+    <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena za polaznika" maxlength="500"> <button>Sačuvaj</button></div>
+    <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form></td></tr>
+ <?php endforeach; ?>
+ </table><?php endif; ?>
+
+<?php elseif ($tab === 'msgs'):
+  $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti']; ?>
+ <div class="head"><h1>Poruke sa sajta</h1><span class="mut">Poslednjih <?= count($msgs) ?><?= $unsent ? ' · mejl timu nije poslat za ' . $unsent : '' ?></span></div>
+ <?php if (!$msgs): ?><div class="card empty">Još nema poruka.</div><?php else: ?>
+ <table><tr><th>Datum</th><th>Od</th><th>Poruka</th><th class="hide-s">Mejl timu</th></tr>
+ <?php foreach ($msgs as $m): $d = json_decode($m['data'], true) ?: []; ?>
+  <tr><td><small><?= h(fdate($m['created'], true)) ?></small><br><span class="pill"><?= h($FN[$m['form']] ?? $m['form']) ?></span></td>
+   <td><b><?= h($m['name']) ?></b><br><a href="mailto:<?= h($m['email']) ?>?subject=<?= rawurlencode('Re: ' . ($d['topic'] ?? 'Oboa Fest')) ?>"><?= h($m['email']) ?></a></td>
+   <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
+   <td class="hide-s"><?= $m['sent'] ? '<span class="pill s-selected">poslat</span>' : '<span class="pill" style="background:#FDE7E4;color:#B3261E">nije poslat</span>' ?></td></tr>
+ <?php endforeach; ?></table><?php endif; ?>
+
+<?php elseif ($tab === 'vols'): ?>
+ <div class="head"><h1>Volonteri</h1><a class="btn2" href="?csv=volunteers">CSV</a></div>
+ <?php if (!$vols): ?><div class="card empty">Još nema volontera.</div><?php else: ?>
+ <table><tr><th>Ime i imejl</th><th>Dani</th><th>Pomoć</th><th>Telefon / poruka</th></tr>
+ <?php foreach ($vols as $v): $d = json_decode($v['data'], true) ?: []; ?>
+  <tr><td><b><?= h($v['name']) ?></b><br><a href="mailto:<?= h($v['email']) ?>"><?= h($v['email']) ?></a><br><small><?= h(fdate($v['created'], true)) ?></small></td><td><?= h($d['days'] ?? '') ?></td><td><?= h($d['help'] ?? '') ?></td><td><?= h($d['phone'] ?? '') ?><br><?= nl2br(h($d['message'] ?? '')) ?></td></tr>
+ <?php endforeach; ?></table><?php endif; ?>
+
+<?php else:
   $sp = defined('SMTP_PASS') ? SMTP_PASS : '';
   $info = defined('SMTP_HOST') && SMTP_HOST !== ''
     ? 'SMTP: ' . SMTP_HOST . ':' . SMTP_PORT . ' · korisnik: ' . (SMTP_USER ?: '(prazno)') . ' · lozinka: ' . strlen($sp) . ' znakova'
@@ -139,62 +256,16 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
       . (preg_match('/[^\x21-\x7E]/', $sp) ? ' · sadrži razmak ili posebna/naša slova' : '')
       . ' · pošiljalac ($FROM): ' . $FROM . ($FROM !== SMTP_USER ? ' (nije isto kao korisnik!)' : '')
     : 'SMTP nije podešen (SMTP_HOST je prazan) — koristi se mail().';
-?>
- <details class="elog" id="smtp"<?= !empty($_SESSION['smtpres']) ? ' open' : '' ?>><summary>Server i slanje mejla — provera</summary>
-<?php $d = __DIR__ . '/data'; $chk = [
-  'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
-  'pdo_sqlite' => extension_loaded('pdo_sqlite'),
-  'mbstring' => extension_loaded('mbstring'),
-  'forms/data upisiv' => is_dir($d) ? is_writable($d) : is_writable(__DIR__),
-  'slanje mejla' => function_exists('mail') || (defined('SMTP_HOST') && SMTP_HOST !== ''),
-  'lozinka upisana' => ADMIN_PASSWORD !== '' || ADMIN_HASH !== '',
-]; ?>
-<p class="chk"><?php foreach ($chk as $k => $v) echo '<span class="' . ($v ? 'ok' : 'no') . '">' . ($v ? '✓ ' : '✗ ') . h($k) . '</span> '; ?></p>
-
-  <p><?= h($info) ?></p>
+  $lf = __DIR__ . '/data/error.log'; $log = is_file($lf) ? array_reverse(array_slice(file($lf), -40)) : []; ?>
+ <div class="head"><h1>Podešavanja</h1></div>
+ <div class="card set"><h2>Server</h2>
+  <div class="chk"><?php foreach ($chk as $k => $v) echo '<span class="' . ($v ? 'ok' : 'no') . '">' . ($v ? '✓ ' : '✗ ') . h($k) . '</span>'; ?></div></div>
+ <div class="card set"><h2>Slanje mejla</h2>
+  <p class="mut" style="margin:0 0 12px"><?= h($info) ?></p>
   <?php if (!empty($_SESSION['smtpres'])) { echo '<p><b>' . h($_SESSION['smtpres']) . '</b></p>'; unset($_SESSION['smtpres']); } ?>
-  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form>
- </details>
- <?php $msgs = []; try { $msgs = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 100')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
-   $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti']; ?>
- <details class="elog msgs"><summary>Poruke sa sajta (<?= count($msgs) ?>)</summary>
-  <?php if (!$msgs): ?><p class="muted">Još nema poruka.</p><?php else: ?>
-  <table><thead><tr><th>Datum</th><th>Vrsta</th><th>Od</th><th>Poruka</th><th>Mejl timu</th></tr></thead><tbody>
-  <?php foreach ($msgs as $m): $d = json_decode($m['data'], true) ?: []; ?>
-   <tr><td><?= h(fdate($m['created'], true)) ?></td><td><?= h($FN[$m['form']] ?? $m['form']) ?></td>
-    <td><b><?= h($m['name']) ?></b><br><a href="mailto:<?= h($m['email']) ?>"><?= h($m['email']) ?></a></td>
-    <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
-    <td><?= $m['sent'] ? 'poslat' : '<span style="color:#B3261E">nije poslat</span>' ?></td></tr>
-  <?php endforeach; ?></tbody></table><?php endif; ?>
- </details>
- <?php if (!empty($_SESSION['flash'])) { echo '<p class="flash">' . h($_SESSION['flash']) . '</p>'; unset($_SESSION['flash']); } ?>
- <?php $pub = setting('list_published') === '1';
-   $nSel = (int) db()->query("SELECT COUNT(*) FROM applications WHERE status IN ('selected','deposit')")->fetchColumn(); ?>
- <div class="pubbox<?= $pub ? ' on' : '' ?>">
-  <div><b>Lista izabranih na sajtu: <?= $pub ? 'objavljena' : 'nije objavljena' ?></b><br>
-   <small>Na strani Masterklas prikazuje ime i grad/zemlju polaznika sa statusom „Izabran/a“ ili „Uplata je primljena“ (sada: <?= $nSel ?>). Imejlovi i ostali podaci se ne prikazuju.</small></div>
-  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="publish" value="<?= $pub ? '0' : '1' ?>">
-   <button<?= $pub ? ' class="ghost"' : '' ?>><?= $pub ? 'Skloni listu' : 'Objavi listu' ?></button></form>
- </div>
- <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
- <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (statuses() as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
- <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>
- <?php foreach ($apps as $a): $d = json_decode($a['data'], true) ?: []; ?>
-  <tr id="a<?= (int)$a['id'] ?>" class="s-<?= h($a['status']) ?>">
-   <td><code><?= h($a['code']) ?></code><br><small><?= h(fdate($a['created'], true)) ?></small></td>
-   <td><b><?= h($a['name']) ?></b><br><a href="mailto:<?= h($a['email']) ?>"><?= h($a['email']) ?></a></td>
-   <td><details><summary>Prikaži</summary><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email'])) echo '<div><b>' . h($k) . ':</b> ' . h($k === 'dob' ? fdate($v) : $v) . '</div>'; ?></details></td>
-   <td><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-    <select name="status"><?php foreach (statuses() as $k => $l) echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; ?></select>
-    <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena (vidi je polaznik)" maxlength="500"> <button>Sačuvaj</button>
-    <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form></td></tr>
- <?php endforeach; if (!$apps) echo '<tr><td colspan="4">Još nema prijava.</td></tr>'; ?>
- </table>
- <div class="top"><h2>Volonteri (<?= count($vols) ?>)</h2><a href="?csv=volunteers">CSV</a></div>
- <table><tr><th>Ime i imejl</th><th>Dani</th><th>Pomoć</th><th>Telefon / poruka</th></tr>
- <?php foreach ($vols as $v): $d = json_decode($v['data'], true) ?: []; ?>
-  <tr><td><b><?= h($v['name']) ?></b><br><a href="mailto:<?= h($v['email']) ?>"><?= h($v['email']) ?></a></td><td><?= h($d['days'] ?? '') ?></td><td><?= h($d['help'] ?? '') ?></td><td><?= h($d['phone'] ?? '') ?><br><?= h($d['message'] ?? '') ?></td></tr>
- <?php endforeach; if (!$vols) echo '<tr><td colspan="4">Još nema volontera.</td></tr>'; ?>
- </table>
+  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form></div>
+ <div class="card set"><h2>Dnevnik <small class="mut">(najnovije gore, forms/data/error.log)</small></h2>
+  <?= $log ? '<pre>' . h(implode('', $log)) . '</pre>' : '<p class="mut">Prazno.</p>' ?></div>
+<?php endif; ?>
 </div>
 <?php endif; ?></body></html>
