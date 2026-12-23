@@ -46,6 +46,13 @@ Google neće indeksirati poddomen kao duplikat: u index.html stoji
   Ako server ne odgovori, formular sam pređe na slanje mejlom (posetiočev mejl program).
   Da isključiš server-formulare: FORM_ENDPOINT = "".
 - Admin stranica: https://DOMEN/forms/admin.php
+  Kartice: Prijave, Poruke, Novosti (lista + dva mejla), Volonteri, Posete (statistika bez kolačića), Podešavanja.
+- SITE_URL u config.php mora da se završava sa „/“ (npr. https://oboafest.com/).
+- Rezervna kopija baze: u cPanelu → Cron Jobs, jednom dnevno:
+    php /home/KORISNIK/PUTANJA/forms/backup.php
+  (tačna komanda piše u adminu → Podešavanja → Rezervne kopije).
+- Svaka strana ima svoju adresu (/masterclass/, /program/ …) preko page.php i .htaccess;
+  .htaccess mora da ostane u korenu sajta.
 
 
 4) POSLE SVAKE IZMENE FAJLOVA
