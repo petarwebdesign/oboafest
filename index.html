@@ -1116,10 +1116,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
 <!-- ================= CONTACT ================= -->
 <section data-page="contact">
  <div class="wrap ph"><h1>Let’s <span class="red">talk.</span></h1></div>
- <div class="wrap" id="chat" data-dyn style="padding-bottom:clamp(36px,5vw,56px)"></div>
- <div class="wrap"><h2 class="orh">Or write an email</h2></div>
- <div class="wrap cols">
+ <div class="wrap cols ctcols">
   <form class="form" id="ctForm" novalidate>
+   <h2 class="orh">Or write an email</h2>
    <div class="row">
     <div><label for="ct-name">Name</label><input id="ct-name" name="name" autocomplete="name" required></div>
     <div><label for="ct-email">Email</label><input id="ct-email" name="email" type="email" autocomplete="email" required></div>
@@ -1130,15 +1129,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <p class="note" id="ctOk" role="status" hidden></p>
    <div class="ctas"><button class="btn" type="submit">Write message</button></div>
   </form>
-  <aside>
-   <div class="panel">
-    <dl class="dl">
-     <div><dt>Venue</dt><dd>Belgrade Philharmonic Hall<br>Studentski trg 11</dd></div>
-     <div style="border:0"><dt>Website</dt><dd><a href="https://oboafest.com">oboafest.com</a></dd></div>
-    </dl>
-    <p class="note" style="margin-top:12px">Check the email addresses before going live.</p>
-   </div>
-  </aside>
+  <aside id="chat" data-dyn></aside>
  </div>
  <div class="wrap" style="padding-bottom:clamp(56px,8vw,110px)">
    <div class="faq">
@@ -1288,6 +1279,10 @@ a.lg:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgb(0 0 0/.35
 .cb:hover{background:var(--soft);box-shadow:inset 0 0 0 1px var(--ink)}.cb.off{opacity:.35;cursor:default}
 .orgh{font-size:18px;margin:28px 0 12px}
 .klead{margin:-6px 0 22px;font-size:18px;color:var(--muted);max-width:56ch}
+.ctcols{align-items:start}@media(min-width:861px){.ctcols{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}.ctcols .orh{margin:0 0 4px}
+.ctcols #chat .klead{margin:0 0 16px;font-size:16px}.ctcols #chat .kgrid{grid-template-columns:1fr}.ctcols #chat .kc+.kc{border-left:0;border-top:1px solid var(--line)}
+@media(min-width:861px){.ctcols #chat{position:sticky;top:96px}}
+@media(max-width:860px){.ctcols #chat{order:-1}}
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
 .kc{display:flex;flex-direction:column;min-width:0}
 .kc+.kc{border-left:1px solid var(--line)}
