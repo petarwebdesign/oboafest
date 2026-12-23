@@ -1939,8 +1939,7 @@ function showEd(i,focus,scroll){
   <figure class="pst"><a class="pst-box" href="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" target="_blank" rel="noopener"><div class="pst-ph" aria-hidden="true"><small>Oboa Fest</small><b>${esc(e.n)}</b><small>${esc(pick(e,"dates"))}</small></div><img src="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" alt="${esc(L.posterAlt(e.n))}" loading="lazy" onload="this.parentNode.href=this.getAttribute('src');this.parentNode.classList.add('has')" onerror="this.parentNode.removeAttribute('href');this.remove()"></a><figcaption>${esc(L.poster)}</figcaption></figure>
   <div><div class="num">${esc(e.n)}<i>${esc(e.year)}</i></div>
    <h3>${esc(pick(e,"title"))}</h3>${text?`<p class="muted">${esc(text)}</p>`:""}
-   <dl class="dl">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>
-   ${edMentors(e)}
+   <dl class="dl">${rows.map(r=>{const m=r[0]===L.mentor&&edMentors(e);return `<div${m?' class="dlm"':""}><dt>${esc(r[0])}</dt><dd>${m||esc(r[1])}</dd></div>`}).join("")}</dl>
    ${conf?`<p class="note" style="margin-top:10px">${esc(L.confirm+conf)}.</p>`:""}</div>
   <div class="edlow"><div><h3 style="font-size:18px;margin:0 0 6px">${esc(L.prog)}</h3><ol class="prog">${pick(e,"items").map(i=>`<li>${esc(i)}</li>`).join("")}</ol></div>
    ${(()=>{const P=u().press,items=pBy(e.year);return `<div class="edpress"><h3>${esc(P.inPress)}</h3>${items.length?`<ul class="plist">${items.slice(0,3).map(pItem).join("")}</ul><a class="link" href="#press" data-press-year="${e.year}">${esc(P.seeAll+e.year+" ("+items.length+")")}</a>`:`<p class="pempty">${esc(P.none)}</p>`}</div>`})()}</div>${edMedia(e)}</div>`;
@@ -2590,12 +2589,14 @@ footer li{line-height:1.45;margin-bottom:10px}
 .sellist li span{color:var(--muted);font-size:14px;text-align:right}
 @media(max-width:700px){.sellist{columns:1}}
 
-.edm{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 22px}
-.edm a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.edm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.ed .dlm{align-items:center}.ed .dlm dd{max-width:75%}
+.emt{text-align:right}
+.edm a{display:flex;flex-direction:row-reverse;align-items:center;gap:12px;color:inherit;text-decoration:none}
 .edm a:hover b{text-decoration:underline}
 .eav{position:relative;flex:none;width:56px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--muted)}
 .eav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.emt{display:flex;flex-direction:column;line-height:1.3}.emt b{font-size:15px}.emt small{color:var(--muted);font-size:13px}
+.emt{display:flex;flex-direction:column;line-height:1.3}.emt b{font-size:15px}.emt small{color:var(--muted);font-size:13px;font-weight:400}
 </style>
 </body>
 </html>
