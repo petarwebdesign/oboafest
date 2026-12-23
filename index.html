@@ -519,7 +519,7 @@ td.time{white-space:nowrap}
   </aside>
  </div>
 
- <div class="lgm"><div class="wrap lgmh"><h2>With the support of</h2><a class="link" href="#partners">All partners</a></div>
+ <div class="lgm" role="region" aria-label="Partners">
   <div class="lgmv"><ul class="lgmt" id="lgmTrack" data-dyn></ul></div></div>
 </section>
 
@@ -2648,10 +2648,10 @@ footer li{line-height:1.45;margin-bottom:10px}
 .esb.prev{left:8px}.esb.next{right:8px}
 @media(hover:none){.esb{display:none}}
 
-.lgm{margin:clamp(40px,6vw,80px) 0 0;padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+.lgm{margin:clamp(40px,6vw,80px) 0 clamp(20px,3vw,40px);padding:clamp(16px,2vw,24px) 0}
 .lgmh{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:22px}.lgmh h2{margin:0;font-size:clamp(20px,2.2vw,26px)}
 .lgmv{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.lgmt{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:clamp(40px,5vw,72px);width:max-content;animation:lgm 70s linear infinite}
+.lgmt{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:clamp(40px,5vw,72px);width:max-content;animation:lgm 140s linear infinite}
 .lgmv:hover .lgmt,.lgmv:focus-within .lgmt{animation-play-state:paused}
 .lgmt li{flex:none}.lgmt a,.lgmt span{display:block}
 .lgmt img{display:block;height:clamp(44px,5vw,64px);width:auto;max-width:200px;object-fit:contain}
