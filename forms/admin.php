@@ -61,22 +61,12 @@ select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid #C8C8C8;bo
 button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999px;background:#D1431A;color:#fff;cursor:pointer}
 .login{max-width:340px;margin:80px auto;background:#fff;border:1px solid #E2E2E2;border-radius:14px;padding:26px}
 .login input{width:100%;box-sizing:border-box;padding:10px;margin:10px 0 14px;font:inherit;border:1px solid #C8C8C8;border-radius:8px}
-.chk{max-width:340px;margin:-60px auto 0;font-size:13px;line-height:1.9}.chk span{display:inline-block;margin-right:10px}.chk .ok{color:#1E7A3C}.chk .no{color:#B3261E;font-weight:700}.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
+.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
 .s-deposit{background:#FFF4E5}.s-selected{background:#EAF7EE}.s-declined{background:#F7F7F7;color:#777}.s-waitlist{background:#F0F4FF}
 .cnt{color:#666;font-size:14px}
 </style></head><body>
 <?php if (!$in): ?>
 <form class="login" method="post"><h1>Oboa Fest</h1><label>Lozinka<input type="password" name="password" autofocus required></label><button>Uđi</button></form>
-<?php $d = __DIR__ . '/data'; $chk = [
-  'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
-  'pdo_sqlite' => extension_loaded('pdo_sqlite'),
-  'mbstring' => extension_loaded('mbstring'),
-  'forms/data upisiv' => is_dir($d) ? is_writable($d) : is_writable(__DIR__),
-  'slanje mejla' => function_exists('mail') || (defined('SMTP_HOST') && SMTP_HOST !== ''),
-  'lozinka upisana' => ADMIN_PASSWORD !== '' || ADMIN_HASH !== '',
-]; ?>
-<p class="chk"><?php foreach ($chk as $k => $v) echo '<span class="' . ($v ? 'ok' : 'no') . '">' . ($v ? '✓ ' : '✗ ') . h($k) . '</span> '; ?></p>
-<?php if (is_file($d . '/error.log')) echo '<p class="chk">Ima zapisa u forms/data/error.log — vidljivi su posle prijave.</p>'; ?>
 <?php else:
   $apps = db()->query('SELECT * FROM applications ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
