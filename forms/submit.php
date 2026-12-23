@@ -54,7 +54,7 @@ if ($code && $form === 'masterclass') {
       'repertoire' => $fields['repertoire'] ?? '', 'age' => $age, 'country' => $fields['country'] ?? '',
       'message' => implode("\n", $note), 'consent' => '1', 'ts' => (int) (microtime(true) * 1000) - 60000, 'website' => ''], JSON_UNESCAPED_UNICODE);
     $c = curl_init($timUrl);
-    curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8,
+    curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 3,
       CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', 'X-Forwarded-For: ' . ($_SERVER['REMOTE_ADDR'] ?? '')]]);
     $r = curl_exec($c); $hc = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
     $j = $r ? json_decode($r, true) : null;
@@ -74,14 +74,14 @@ if ($code) {
   $msg = "Zdravo $first,\n\n"
        . "hvala na prijavi za masterklas Oboa Fest 10 (Beograd, 28. jun – 1. jul 2027).\n"
        . "Tvoja prijava je primljena. Kod prijave: $code\n\n"
-       . "Status prijave možeš da proveriš na strani Masterklas, unosom ovog koda i imejla:\n" . SITE_URL . "#masterclass\n\n"
+       . "Status prijave možeš da proveriš na strani Masterklas, unosom ovog koda i imejla:\n" . SITE_URL . "?status=" . $code . "#masterclass\n\n"
        . "Za sva pitanja odgovori na ovaj mejl ili piši na " . $TO['masterclass'] . ".\n\n"
        . "Pozdrav,\nOboa Fest tim\n\n"
        . "---\n\n"
        . "Hello $first,\n\n"
        . "thank you for applying to the Oboa Fest 10 masterclass (Belgrade, 28 June – 1 July 2027).\n"
        . "Your application has been received. Application code: $code\n\n"
-       . "You can check its status on the Masterclass page with this code and your email:\n" . SITE_URL . "#masterclass\n\n"
+       . "You can check its status on the Masterclass page with this code and your email:\n" . SITE_URL . "?status=" . $code . "#masterclass\n\n"
        . "Questions? Reply to this email or write to " . $TO['masterclass'] . ".\n\n"
        . "Best regards,\nThe Oboa Fest team\n";
   $cok = send_mail($email, 'Oboa Fest — ' . $code, $msg, $TO['masterclass']);
