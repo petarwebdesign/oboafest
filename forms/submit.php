@@ -46,6 +46,7 @@ try {
   }
 } catch (Throwable $e) { if ($form === 'masterclass') $code = null; flog('db: ' . $e->getMessage()); }
 $stored = ($stored ?? false) || $code !== null;
+if ($form === 'newsletter') { try { subscribe($email, $fields['lang'] ?? 'sr'); } catch (Throwable $e) { flog('subscribe: ' . $e->getMessage()); } }
 if ($form === 'newsletter') @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
 
 // Saved safely: answer the visitor right away; emails and the team-app copy continue in the background.

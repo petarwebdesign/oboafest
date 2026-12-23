@@ -2,6 +2,8 @@
 /* Oboa Fest — organisers' page: masterclass applications (with status) and volunteers. */
 require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
+require __DIR__ . '/email_tpl.php';
+require __DIR__ . '/news.php';
 session_set_cookie_params(['lifetime' => 0, 'path' => dirname($_SERVER['SCRIPT_NAME']) . '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 header('X-Frame-Options: DENY');
@@ -61,10 +63,10 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     header('Location: admin.php?tab=settings'); exit;
   }
   if (isset($_POST['del'], $_POST['kind'])) {
-    $tbl = ['apps' => 'applications', 'msgs' => 'messages', 'vols' => 'volunteers'][$_POST['kind']] ?? '';
+    $tbl = ['apps' => 'applications', 'msgs' => 'messages', 'vols' => 'volunteers', 'subs' => 'subscribers'][$_POST['kind']] ?? '';
     if ($tbl) {
       make_backup(true);
-      db()->prepare("DELETE FROM $tbl WHERE id=?")->execute([(int)$_POST['del']]);
+      db()->prepare("DELETE FROM $tbl WHERE " . ($tbl === 'subscribers' ? 'rowid' : 'id') . "=?")->execute([(int)$_POST['del']]);
       $_SESSION['flash'] = 'Obrisano. (Pre brisanja je napravljena rezervna kopija baze.)';
     }
     $back = preg_replace('/[^a-z0-9=&_%-]/i', '', (string)($_POST['back'] ?? 'tab=' . $_POST['kind']));
@@ -77,6 +79,46 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     elseif ($n1 !== $n2) $_SESSION['flash'] = 'Nove lozinke se ne poklapaju.';
     else { setting_set('admin_hash', password_hash($n1, PASSWORD_DEFAULT)); $_SESSION['flash'] = 'Lozinka je promenjena. Od sada važi nova lozinka.'; }
     header('Location: admin.php?tab=settings'); exit;
+  }
+  if (isset($_POST['news'], $_POST['c']) && isset(news_defaults()[$_POST['c']])) {
+    $c = $_POST['c']; $l = ($_POST['l'] ?? 'sr') === 'en' ? 'en' : 'sr';
+    require_once __DIR__ . '/mailer.php';
+    if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('d.m.Y. H:i:s') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
+    $act = $_POST['news'];
+    if ($act === 'save') {
+      $v = [];
+      foreach (['subject' => 200, 'title' => 200, 'body' => 4000, 'button' => 80] as $k => $max) $v[$k] = mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max);
+      if ($v['subject'] === '' || $v['body'] === '') $_SESSION['flash'] = 'Naslov mejla i tekst ne mogu biti prazni.';
+      else { setting_set("news_{$c}_{$l}", json_encode($v, JSON_UNESCAPED_UNICODE)); $_SESSION['flash'] = 'Tekst je sačuvan (' . strtoupper($l) . ').'; }
+    } elseif ($act === 'reset') {
+      db()->prepare('DELETE FROM settings WHERE k=?')->execute(["news_{$c}_{$l}"]); $_SESSION['flash'] = 'Vraćen je početni tekst (' . strtoupper($l) . ').';
+    } elseif ($act === 'test') {
+      $to = filter_var(trim((string)($_POST['to'] ?? '')), FILTER_VALIDATE_EMAIL);
+      if (!$to) $_SESSION['flash'] = 'Upiši ispravnu adresu za probu.';
+      else { [$sub, $txt, $html] = news_build($c, $l, str_repeat('0', 32));
+        $ok = send_mail($to, '[PROBA] ' . $sub, $txt, $TO['newsletter'], $html);
+        $_SESSION['flash'] = $ok ? "Proba ($l) poslata na $to." : 'Proba nije poslata — pogledaj dnevnik u Podešavanjima.'; }
+    } elseif ($act === 'send') {
+      @set_time_limit(180);
+      // Not yet received this email; addresses that failed before come last, so new ones are not held up.
+      $q = db()->prepare("SELECT s.email, s.lang, s.token FROM subscribers s LEFT JOIN news_sent n ON n.campaign=? AND n.email=s.email
+        WHERE s.unsub='' AND IFNULL(n.ok,0)=0 ORDER BY (n.email IS NOT NULL), s.created LIMIT 20");
+      $q->execute([$c]); $n = 0; $bad = 0;
+      $mark = db()->prepare('INSERT OR REPLACE INTO news_sent(campaign,email,at,ok) VALUES(?,?,?,?)');
+      foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        [$sub, $txt, $html] = news_build($c, $r['lang'] === 'en' ? 'en' : 'sr', $r['token']);
+        $ok = send_mail($r['email'], $sub, $txt, $TO['newsletter'], $html, news_headers($r['token']));
+        $mark->execute([$c, $r['email'], date('c'), $ok ? 1 : 0]); $ok ? $n++ : $bad++;
+        usleep(300000);
+      }
+      $q = db()->prepare("SELECT COUNT(*) FROM subscribers WHERE unsub='' AND email NOT IN (SELECT email FROM news_sent WHERE campaign=? AND ok=1)"); $q->execute([$c]); $left = (int)$q->fetchColumn();
+      flog("newsletter $c: sent $n, failed $bad, left $left");
+      $_SESSION['flash'] = "„" . news_defaults()[$c]['name'] . "“: poslato $n"
+        . ($bad ? ", nije poslato $bad. Slanje je zaustavljeno — proveri Podešavanja → Slanje mejla, pa klikni ponovo „Pošalji svima“ (ide samo onima koji ga još nisu dobili)."
+               : ($left ? ", ostalo još $left — nastavlja se samo…" : ' — gotovo, poslato je svima.'));
+      header('Location: admin.php?tab=news' . ($left && !$bad ? '&go=' . $c : '')); exit;
+    }
+    header('Location: admin.php?tab=news&c=' . $c . '&l=' . $l); exit;
   }
   if (isset($_POST['publish'])) {
     $on = $_POST['publish'] === '1';
@@ -93,7 +135,6 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     // Tell the applicant by email when the status (or the note) changes.
     if ($old && !empty($_POST['notify']) && ($old['status'] !== $_POST['status'] || $old['note'] !== $note)) {
       require_once __DIR__ . '/mailer.php';
-      require_once __DIR__ . '/email_tpl.php';
       if (!function_exists('flog')) { function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('d.m.Y. H:i:s') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); } }
       $ok = status_mail($old, $_POST['status'], $note);
       flog(($ok ? 'status email sent' : 'status email NOT sent') . ' (code ' . $old['code'] . ', ' . $_POST['status'] . ')');
@@ -115,6 +156,17 @@ if ($in && isset($_GET['backup'])) {
   $_SESSION['flash'] = 'Kopija nije napravljena — proveri da li je forms/data upisiv.'; header('Location: admin.php?tab=settings'); exit;
 }
 if ($in) make_backup(false);
+if ($in && isset($_GET['preview']) && isset(news_defaults()[$_GET['preview']])) {
+  [$sub, , $html] = news_build($_GET['preview'], ($_GET['l'] ?? 'sr') === 'en' ? 'en' : 'sr', str_repeat('0', 32));
+  header('Content-Type: text/html; charset=utf-8'); exit($html);
+}
+if ($in && ($_GET['csv'] ?? '') === 'subscribers') {
+  header('Content-Type: text/csv; charset=utf-8');
+  header('Content-Disposition: attachment; filename="oboafest-novosti-' . date('d-m-Y') . '.csv"');
+  $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF"); fputcsv($out, ['email', 'jezik', 'prijavljen', 'odjavljen']);
+  foreach (db()->query('SELECT * FROM subscribers ORDER BY created') as $r) fputcsv($out, [$r['email'], $r['lang'], fdate($r['created'], true), $r['unsub'] ? fdate($r['unsub'], true) : '']);
+  exit;
+}
 if ($in && isset($_GET['csv'])) {
   $t = $_GET['csv'] === 'volunteers' ? 'volunteers' : 'applications';
   header('Content-Type: text/csv; charset=utf-8');
@@ -153,6 +205,17 @@ a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
 .right .card{padding:14px 16px}.right h3{margin:0 0 8px;font-size:14px}
 .right form.srch{display:grid;gap:8px}.right input[type=search]{min-width:0;width:100%}
 .chips,.bnav{display:none}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.days{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:10px}.days>div{flex:1;height:150px;position:relative;padding:0;border:0;background:none}
+.days i,.days u{position:absolute;bottom:0;border-radius:3px 3px 0 0}.days i{left:0;right:0;background:#0A0A0A}.days u{left:25%;right:25%;background:var(--red);opacity:.85}
+.dl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid2 .card{margin:0}
+.hb{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;font-size:14px;padding:3px 0}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--red);min-width:3px}.hb b{text-align:right;font-weight:600}
+.news details{border-top:1px solid var(--line);padding:10px 0}.news summary{cursor:pointer;font-weight:600}
+.nf{display:grid;gap:10px;margin-top:12px}.nf label{display:grid;gap:4px;font-size:13.5px;font-weight:600}.nf input,.nf textarea{width:100%;font:inherit;font-weight:400}
+.nf .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.nf .row input{flex:1 1 200px;width:auto}
 .dot-received{background:#9E9E9E!important}.dot-selected{background:#2E9D57!important}.dot-deposit{background:#E08A1E!important}.dot-waitlist{background:#5C6BC0!important}.dot-declined{background:#BDBDBD!important}
 @media(max-width:1180px){.app{grid-template-columns:210px minmax(0,1fr);grid-template-areas:"side right" "side main"}.right{position:static;height:auto;padding:24px 26px 0;flex-direction:row;flex-wrap:wrap}.right>*{flex:1 1 240px}}
 @media(max-width:760px){
@@ -218,7 +281,9 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $msgs = []; try { $msgs = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 300')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $counts = array_count_values(array_column($apps, 'status'));
-  $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','vols','settings'], true) ? $_GET['tab'] : 'apps';
+  $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','news','vols','stats','settings'], true) ? $_GET['tab'] : 'apps';
+  $subs = []; try { subscribers_import(); $subs = db()->query('SELECT rowid AS rid, * FROM subscribers ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+  $active = array_values(array_filter($subs, fn($r) => $r['unsub'] === ''));
   $dir = __DIR__ . '/data';
   $chk = [
     'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
@@ -253,7 +318,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 ?>
 <div class="app">
 <aside class="side"><div class="brand">Oboa Fest · admin</div>
- <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('vols', 'Volonteri', count($vols)) . $T('settings', 'Podešavanja', null, $bad) ?></nav>
+ <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('news', 'Novosti', count($active)) . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
  <?php if ($tab === 'apps') { ?><div><div class="lab">Status</div><div class="flt"><?= $filters ?></div></div><?php } ?>
  <a class="out" href="?logout">Odjava</a>
 </aside>
@@ -268,6 +333,11 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Izvoz</h3><a class="btn2" href="?csv=applications">Preuzmi CSV (Excel)</a></div>
  <?php } elseif ($tab === 'vols') { ?>
  <div class="card"><h3>Izvoz</h3><a class="btn2" href="?csv=volunteers">Preuzmi CSV (Excel)</a></div>
+ <?php } elseif ($tab === 'news') { ?>
+ <div class="card"><h3>Lista</h3><p style="margin:0 0 4px"><b><?= count($active) ?></b> prijavljenih</p><p class="mut" style="margin:0 0 12px;font-size:14px"><?= count($subs) - count($active) ?> odjavljenih · SR <?= count(array_filter($active, fn($r) => $r['lang'] === 'sr')) ?> · EN <?= count(array_filter($active, fn($r) => $r['lang'] !== 'sr')) ?></p><a class="btn2" href="?csv=subscribers">Preuzmi CSV (Excel)</a></div>
+ <div class="card"><h3>Kako radi</h3><p class="mut" style="margin:0;font-size:14px">Svako dobija mejl na jeziku na kom se prijavio. Šalje se po 20 adresa odjednom, pa se samo nastavlja dok ne stigne do svih; niko ne dobija isti mejl dvaput. Pre slanja pošalji probu sebi. U svakom mejlu je link za odjavu.</p></div>
+ <?php } elseif ($tab === 'stats') { ?>
+ <div class="card"><h3>O brojkama</h3><p class="mut" style="margin:0;font-size:14px">Bez kolačića i bez IP adresa. „Posetioci“ su procena: ista osoba na dva uređaja broji se dvaput. Botovi i Lighthouse se ne broje.</p></div>
  <?php } elseif ($tab === 'msgs') { ?>
  <div class="card"><h3>Poruke</h3><p class="mut" style="margin:0;font-size:14px">Na poruku odgovori klikom na imejl pošiljaoca. „Nije poslat“ znači da poruka nije stigla timu mejlom, ali je sačuvana ovde.</p></div>
  <?php } else { ?>
@@ -313,6 +383,71 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
    <td class="hide-s"><?= $m['sent'] ? '<span class="pill s-selected">poslat</span>' : '<span class="pill" style="background:#FDE7E4;color:#B3261E">nije poslat</span>' ?><form class="del" method="post" onsubmit="return confirm('Obrisati trajno? Rezervna kopija se pravi automatski.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="msgs"><input type="hidden" name="del" value="<?= (int)$m['id'] ?>"><input type="hidden" name="back" value="<?= h('tab=msgs') ?>"><button class="x" title="Obriši">Obriši</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
 
+<?php elseif ($tab === 'news'):
+  $sentC = []; foreach (db()->query('SELECT campaign, SUM(ok=1) n, MAX(at) last, SUM(ok=0) bad FROM news_sent GROUP BY campaign') as $r) $sentC[$r['campaign']] = $r;
+  $go = isset(news_defaults()[$_GET['go'] ?? '']) ? $_GET['go'] : ''; ?>
+ <div class="head"><h1>Novosti</h1><span class="mut">dva mejla za listu „Saznaj kad se otvore prijave“</span></div>
+ <?php if ($go): ?><form method="post" id="goOn" class="card"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="news" value="send"><input type="hidden" name="c" value="<?= h($go) ?>"><b>Slanje se nastavlja…</b> <span class="mut">Ne zatvaraj stranicu.</span> <a href="?tab=news">Zaustavi</a></form>
+ <script>setTimeout(()=>document.getElementById("goOn").submit(),1500)</script><?php endif; ?>
+ <?php foreach (news_defaults() as $c => $def): $sc = $sentC[$c] ?? null; ?>
+ <div class="card set news"><h2><?= h($def['name']) ?></h2>
+  <p class="mut" style="margin:0 0 12px"><?= $sc ? 'Dobilo ga je ' . (int)$sc['n'] . ' adresa, poslednje slanje ' . h(fdate($sc['last'], true)) . ((int)$sc['bad'] ? ' · nije stiglo do ' . (int)$sc['bad'] : '') : 'Još nije slat.' ?></p>
+  <?php foreach (['sr' => 'Srpski', 'en' => 'English'] as $l => $ln): $t = news_text($c, $l); $own = setting("news_{$c}_{$l}") !== ''; ?>
+  <details<?= (($_GET['c'] ?? '') === $c && ($_GET['l'] ?? '') === $l) ? ' open' : '' ?>><summary><?= $ln ?><?= $own ? ' <small class="mut">(izmenjen)</small>' : '' ?> — <?= h($t['subject']) ?></summary>
+   <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="c" value="<?= h($c) ?>"><input type="hidden" name="l" value="<?= $l ?>">
+    <label>Naslov mejla (subject)<input name="subject" value="<?= h($t['subject']) ?>" maxlength="200"></label>
+    <label>Naslov u mejlu<input name="title" value="<?= h($t['title']) ?>" maxlength="200"></label>
+    <label>Tekst <small class="mut">(prazan red = novi pasus)</small><textarea name="body" rows="7"><?= h($t['body']) ?></textarea></label>
+    <label>Dugme <small class="mut">(vodi na <?= h(SITE_URL . $def['url']) ?>)</small><input name="button" value="<?= h($t['button']) ?>" maxlength="80"></label>
+    <div class="row"><button name="news" value="save">Sačuvaj</button><a class="btn2" href="?preview=<?= h($c) ?>&l=<?= $l ?>" target="_blank" rel="noopener">Pregled</a><?php if ($own): ?><button class="ghost" name="news" value="reset" onclick="return confirm('Vratiti početni tekst?')">Vrati početni</button><?php endif; ?></div>
+    <div class="row"><input type="email" name="to" placeholder="Tvoja adresa za probu" value="<?= h($TO['newsletter']) ?>"><button class="ghost" name="news" value="test">Pošalji probu</button></div>
+   </form></details>
+  <?php endforeach; ?>
+  <form method="post" style="margin-top:14px" onsubmit="return confirm('Poslati „<?= h($def['name']) ?>“ na <?= count($active) ?> adresa? Ko ga je već dobio, neće ga dobiti ponovo.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="news" value="send"><input type="hidden" name="c" value="<?= h($c) ?>">
+   <button<?= $active ? '' : ' disabled' ?>>Pošalji svima (<?= count($active) ?>)</button></form>
+ </div>
+ <?php endforeach; ?>
+ <div class="head" style="margin-top:28px"><h2 style="margin:0">Prijavljeni</h2></div>
+ <?php if (!$subs): ?><div class="card empty">Još niko nije prijavljen.</div><?php else: ?>
+ <table><tr><th>Imejl</th><th>Jezik</th><th>Prijavljen</th><th></th></tr>
+ <?php foreach ($subs as $r): ?>
+  <tr<?= $r['unsub'] ? ' style="opacity:.5"' : '' ?>><td><?= h($r['email']) ?><?= $r['unsub'] ? ' <small>(odjavljen ' . h(fdate($r['unsub'])) . ')</small>' : '' ?></td><td><?= h(strtoupper($r['lang'])) ?></td><td><?= h(fdate($r['created'])) ?></td>
+  <td><form class="del" method="post" onsubmit="return confirm('Obrisati adresu sa liste?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="subs"><input type="hidden" name="del" value="<?= (int)$r['rid'] ?>"><input type="hidden" name="back" value="tab=news"><button class="x">Obriši</button></form></td></tr>
+ <?php endforeach; ?></table><?php endif; ?>
+
+<?php elseif ($tab === 'stats'):
+  $from = date('Y-m-d', strtotime('-29 days')); $wk = date('Y-m-d', strtotime('-6 days')); $today = date('Y-m-d');
+  $V = []; $A = [];
+  try {
+    $q = db()->prepare('SELECT day, SUM(n) n FROM st_views WHERE day>=? GROUP BY day'); $q->execute([$from]); foreach ($q as $r) $V[$r['day']] = (int)$r['n'];
+    $q = db()->prepare("SELECT day, n FROM st_attr WHERE k='visitors' AND day>=?"); $q->execute([$from]); foreach ($q as $r) $A[$r['day']] = (int)$r['n'];
+    $top = function ($sql) use ($from) { $q = db()->prepare($sql); $q->execute([$from]); return $q->fetchAll(PDO::FETCH_NUM); };
+    $pages = $top('SELECT page, SUM(n) s FROM st_views WHERE day>=? GROUP BY page ORDER BY s DESC');
+    $langs = $top("SELECT v, SUM(n) s FROM st_attr WHERE k='lang' AND day>=? GROUP BY v ORDER BY s DESC");
+    $devs  = $top("SELECT v, SUM(n) s FROM st_attr WHERE k='dev' AND day>=? GROUP BY v ORDER BY s DESC");
+    $refs  = $top("SELECT v, SUM(n) s FROM st_attr WHERE k='ref' AND day>=? GROUP BY v ORDER BY s DESC LIMIT 12");
+    $apps_ = $top("SELECT SUM(n) FROM st_attr WHERE k='app' AND day>=?")[0][0] ?? 0;
+  } catch (Throwable $e) { $pages = $langs = $devs = $refs = []; $apps_ = 0; }
+  $sum = fn($arr, $since) => array_sum(array_filter($arr, fn($d) => $d >= $since, ARRAY_FILTER_USE_KEY));
+  $PN = ['home' => 'Naslovna', 'about' => 'O festivalu', 'program' => 'Program', 'archive' => 'Arhiva', 'award' => 'Nagrada', 'mentors' => 'Mentori', 'gallery' => 'Galerija', 'privacy' => 'Privatnost', 'belgrade' => 'Beograd', 'press' => 'Mediji', 'presskit' => 'Press kit', 'reviews' => 'Utisci', 'masterclass' => 'Masterklas', 'donate' => 'Podrži', 'partners' => 'Partneri', 'contact' => 'Kontakt'];
+  $LN = ['sr' => 'srpski', 'en' => 'engleski', 'fr' => 'francuski', 'es' => 'španski', 'ru' => 'ruski', 'zh' => 'kineski', 'de' => 'nemački', 'sv' => 'švedski'];
+  $max = max(array_merge([1], array_values($V)));
+  $bars = function ($rows, $names = []) { $m = max(array_merge([1], array_map(fn($r) => (int)$r[1], $rows))); $o = '';
+    foreach ($rows as $r) $o .= '<div class="hb"><span>' . h($names[$r[0]] ?? $r[0]) . '</span><i style="width:' . round(100 * $r[1] / $m) . '%"></i><b>' . (int)$r[1] . '</b></div>';
+    return $o ?: '<p class="mut">Još nema podataka.</p>'; }; ?>
+ <div class="head"><h1>Posete</h1><span class="mut">poslednjih 30 dana</span></div>
+ <div class="kpi"><div><b><?= (int)($V[$today] ?? 0) ?></b><span>pregleda danas</span></div><div><b><?= $sum($V, $wk) ?></b><span>pregleda, 7 dana</span></div><div><b><?= $sum($V, $from) ?></b><span>pregleda, 30 dana</span></div><div><b><?= $sum($A, $from) ?></b><span>posetilaca, 30 dana</span></div><div><b><?= (int)$apps_ ?></b><span>iz instalirane aplikacije</span></div></div>
+ <div class="card set"><h2>Po danima <small class="mut">(crno: pregledi, crveno: posetioci)</small></h2><div class="days">
+ <?php for ($i = 29; $i >= 0; $i--): $d = date('Y-m-d', strtotime("-$i days")); $v = $V[$d] ?? 0; $a = $A[$d] ?? 0; ?>
+  <div title="<?= h(fdate($d)) ?>: <?= $v ?> pregleda, <?= $a ?> posetilaca"><i style="height:<?= round(100 * $v / $max) ?>%"></i><u style="height:<?= round(100 * $a / $max) ?>%"></u></div>
+ <?php endfor; ?></div><div class="dl"><span><?= h(fdate($from)) ?></span><span>danas</span></div></div>
+ <div class="grid2">
+  <div class="card set"><h2>Strane</h2><?= $bars($pages, $PN) ?></div>
+  <div class="card set"><h2>Odakle dolaze</h2><?= $bars($refs) ?><p class="mut" style="font-size:13px;margin:8px 0 0">Ostali dolaze direktno, iz aplikacije ili sa linka u mejlu.</p></div>
+  <div class="card set"><h2>Jezik sajta</h2><?= $bars($langs, $LN) ?></div>
+  <div class="card set"><h2>Uređaj</h2><?= $bars($devs, ['mob' => 'telefon / tablet', 'desk' => 'računar']) ?></div>
+ </div>
+
 <?php elseif ($tab === 'vols'): ?>
  <div class="head"><h1>Volonteri</h1></div>
  <?php if (!$vols): ?><div class="card empty">Još nema volontera.</div><?php else: ?>
@@ -354,5 +489,5 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 <?php endif; ?>
 </main>
 </div>
-<nav class="bnav"><?= $B('apps', '✎', 'Prijave', count($apps)) . $B('msgs', '✉', 'Poruke', count($msgs) ?: null) . $B('vols', '♥', 'Volonteri', count($vols) ?: null) . $B('settings', '⚙', 'Podešav.') ?></nav>
+<nav class="bnav"><?= $B('apps', '✎', 'Prijave', count($apps)) . $B('msgs', '✉', 'Poruke', count($msgs) ?: null) . $B('news', '✦', 'Novosti') . $B('vols', '♥', 'Volont.') . $B('stats', '▦', 'Posete') . $B('settings', '⚙', 'Podeš.') ?></nav>
 <?php endif; ?></body></html>

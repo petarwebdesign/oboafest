@@ -17,6 +17,9 @@ function db(): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, name TEXT, data TEXT, created TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS messages(
     id INTEGER PRIMARY KEY AUTOINCREMENT, form TEXT, email TEXT, name TEXT, data TEXT, created TEXT, sent INTEGER DEFAULT 0)');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS subscribers(
+    email TEXT PRIMARY KEY COLLATE NOCASE, lang TEXT DEFAULT "sr", created TEXT, token TEXT, unsub TEXT DEFAULT "")');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS news_sent(campaign TEXT, email TEXT COLLATE NOCASE, at TEXT, ok INTEGER, PRIMARY KEY(campaign, email))');
   return $pdo;
 }
 function new_code(): string {
@@ -103,4 +106,26 @@ function make_backup(bool $force = false): string {
     foreach (array_slice($all, 0, max(0, count($all) - 30)) as $old) @unlink($old);
   }
   return $file;
+}
+
+/* Newsletter subscribers. Signing up again after unsubscribing subscribes again (it is a new, explicit consent). */
+function subscribe(string $email, string $lang = 'sr', string $created = ''): void {
+  $lang = $lang === 'sr' ? 'sr' : 'en';
+  db()->prepare('INSERT INTO subscribers(email,lang,created,token,unsub) VALUES(?,?,?,?,"")
+    ON CONFLICT(email) DO UPDATE SET lang=excluded.lang, unsub=""')->execute([$email, $lang, $created ?: date('c'), bin2hex(random_bytes(16))]);
+}
+/* Brings in sign-ups saved before the subscribers table existed (messages table and newsletter.csv). Runs once. */
+function subscribers_import(): void {
+  if (setting('subs_imported') === '1') return;
+  $ins = db()->prepare('INSERT OR IGNORE INTO subscribers(email,lang,created,token) VALUES(?,?,?,?)');
+  foreach (db()->query("SELECT email, data, created FROM messages WHERE form='newsletter'") as $m) {
+    $d = json_decode($m['data'], true) ?: [];
+    $ins->execute([$m['email'], ($d['lang'] ?? 'sr') === 'sr' ? 'sr' : 'en', $m['created'], bin2hex(random_bytes(16))]);
+  }
+  $csv = __DIR__ . '/data/newsletter.csv';
+  if (is_file($csv)) foreach (file($csv, FILE_IGNORE_NEW_LINES) as $l) {
+    [$at, $em] = array_pad(explode(',', $l, 2), 2, '');
+    if (filter_var($em, FILTER_VALIDATE_EMAIL)) $ins->execute([$em, 'sr', $at, bin2hex(random_bytes(16))]);
+  }
+  setting_set('subs_imported', '1');
 }

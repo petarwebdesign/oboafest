@@ -2,10 +2,10 @@
 /* Sends email with PHP mail() when the host allows it, otherwise through SMTP
    (settings SMTP_* in config.php). Returns true/false, never throws. */
 
-function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $html = ''): bool {
+function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $html = '', string $extra = ''): bool {
   global $FROM;
   $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-  $hdr  = "From: Oboa Fest <$FROM>\r\n" . ($replyTo ? "Reply-To: $replyTo\r\n" : '') . "MIME-Version: 1.0\r\n";
+  $hdr  = "From: Oboa Fest <$FROM>\r\n" . ($replyTo ? "Reply-To: $replyTo\r\n" : '') . ($extra !== '' ? rtrim(preg_replace('/[\r\n]+(?![A-Za-z-]+:)/', ' ', $extra)) . "\r\n" : '') . "MIME-Version: 1.0\r\n";
   if ($html !== '') {
     // Plain text + HTML in one message; mail apps show the HTML, others the text.
     $b = 'of-' . bin2hex(random_bytes(8));
