@@ -21,7 +21,7 @@ AddType image/webp .webp
 AddType image/avif .avif
 AddType font/woff2 .woff2
 AddType text/plain .txt
-AddCharset utf-8 .txt .md .json
+AddCharset utf-8 .txt .md .json .js .html .webmanifest
 
 <IfModule mod_headers.c>
 <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">

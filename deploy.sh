@@ -15,10 +15,17 @@ git fetch -q origin main || exit 1
 # Compare with the last commit this script deployed (not HEAD: "Update from Remote" in cPanel moves HEAD too).
 [ "$(git rev-parse origin/main)" = "$(cat "$STAMP" 2>/dev/null)" ] && [ "$1" != "--force" ] && exit 0
 
-git reset -q --hard origin/main
+git reset -q --hard origin/main || exit 1
 mkdir -p "$DEPLOYPATH/forms/data"
-rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='deploy.sh' \
-  --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ "$DEPLOYPATH"
+echo "$(date '+%Y-%m-%d %H:%M') deploying $(git rev-parse --short HEAD) to $DEPLOYPATH"
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='deploy.sh' \
+    --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ "$DEPLOYPATH" || { echo "rsync failed"; exit 1; }
+else
+  # No rsync on this server: copy with tar (same exclusions).
+  tar -cf - --exclude='./.git' --exclude='./.cpanel.yml' --exclude='./.gitignore' --exclude='./deploy.sh' \
+    --exclude='./forms/config.php' --exclude='./forms/data/*.sqlite*' . | (cd "$DEPLOYPATH" && tar -xf -) || { echo "copy failed"; exit 1; }
+fi
 [ -f "$DEPLOYPATH/forms/config.php" ] || cp "$DEPLOYPATH/forms/config.sample.php" "$DEPLOYPATH/forms/config.php"
 git rev-parse HEAD > "$STAMP"
 echo "$(date '+%Y-%m-%d %H:%M') deployed $(git rev-parse --short HEAD)" >> "$REPO/../oboafest-deploy.log"
