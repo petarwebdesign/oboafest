@@ -43,7 +43,9 @@ function smtp_send(string $to, string $subj, string $body, string $hdr): bool {
   $cmd("MAIL FROM:<$FROM>", 250);
   $cmd("RCPT TO:<$to>", [250, 251]);
   $cmd('DATA', 354);
-  $msg = "To: <$to>\r\nSubject: $subj\r\nDate: " . date('r') . "\r\n$hdr\r\n\r\n"
+  $dom = substr(strrchr($FROM, '@'), 1) ?: 'localhost';
+  $mid = '<' . bin2hex(random_bytes(12)) . '@' . $dom . '>';
+  $msg = "To: <$to>\r\nSubject: $subj\r\nDate: " . date('r') . "\r\nMessage-ID: $mid\r\n$hdr\r\n\r\n"
        . preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $body));
   $cmd($msg . "\r\n.", 250, 'DATA end');
   $cmd('QUIT', 221);

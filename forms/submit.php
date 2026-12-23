@@ -47,15 +47,27 @@ $ok = send_mail($TO[$form], $subject, implode("\n", $lines), $email);
 
 // Confirmation to the applicant, with the code for checking the status.
 if ($code) {
-  $msg = "Hvala na prijavi za masterklas Oboa Fest 10!\nThank you for applying to the Oboa Fest 10 masterclass!\n\n"
-       . "Tvoj kod / Your code: $code\n\n"
-       . "Status prijave možeš da proveriš ovde / Check your status here:\n" . SITE_URL . "#masterclass\n\n— Oboa Fest";
-  send_mail($email, 'Oboa Fest — ' . $code, $msg, $TO['masterclass']);
+  $first = trim(explode(' ', $name)[0]);
+  $msg = "Zdravo $first,\n\n"
+       . "hvala na prijavi za masterklas Oboa Fest 10 (Beograd, 28. jun – 1. jul 2027).\n"
+       . "Tvoja prijava je primljena. Kod prijave: $code\n\n"
+       . "Status prijave možeš da proveriš na strani Masterklas, unosom ovog koda i imejla:\n" . SITE_URL . "#masterclass\n\n"
+       . "Za sva pitanja odgovori na ovaj mejl ili piši na " . $TO['masterclass'] . ".\n\n"
+       . "Pozdrav,\nOboa Fest tim\n\n"
+       . "---\n\n"
+       . "Hello $first,\n\n"
+       . "thank you for applying to the Oboa Fest 10 masterclass (Belgrade, 28 June – 1 July 2027).\n"
+       . "Your application has been received. Application code: $code\n\n"
+       . "You can check its status on the Masterclass page with this code and your email:\n" . SITE_URL . "#masterclass\n\n"
+       . "Questions? Reply to this email or write to " . $TO['masterclass'] . ".\n\n"
+       . "Best regards,\nThe Oboa Fest team\n";
+  $cok = send_mail($email, 'Oboa Fest — ' . $code, $msg, $TO['masterclass']);
+  flog(($cok ? 'confirmation sent' : 'confirmation NOT sent') . ' to applicant (code ' . $code . ')');
 }
 if ($ok && $form === 'newsletter') {
   @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
 }
-flog(($ok ? 'email sent' : 'email not sent') . ' for form ' . $form . ($code ? ' (code ' . $code . ')' : ''));
+flog(($ok ? 'notification sent' : 'notification NOT sent') . ' for form ' . $form . ($code ? ' (code ' . $code . ')' : ''));
 $good = $ok || ($code !== null) || ($form === 'volunteer' && $stored);
 http_response_code($good ? 200 : 500);
 echo json_encode(['ok' => $good, 'code' => $code]);
