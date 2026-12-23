@@ -60,7 +60,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   'pdo_sqlite' => extension_loaded('pdo_sqlite'),
   'mbstring' => extension_loaded('mbstring'),
   'forms/data upisiv' => is_dir($d) ? is_writable($d) : is_writable(__DIR__),
-  'mail()' => function_exists('mail'),
+  'slanje mejla' => function_exists('mail') || (defined('SMTP_HOST') && SMTP_HOST !== ''),
   'lozinka upisana' => ADMIN_PASSWORD !== '' || ADMIN_HASH !== '',
 ]; ?>
 <p class="chk"><?php foreach ($chk as $k => $v) echo '<span class="' . ($v ? 'ok' : 'no') . '">' . ($v ? '✓ ' : '✗ ') . h($k) . '</span> '; ?></p>

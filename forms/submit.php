@@ -3,6 +3,7 @@
    In index.html set: const FORM_ENDPOINT = "forms/submit.php";  */
 require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
+require __DIR__ . '/mailer.php';
 
 header('Content-Type: application/json; charset=utf-8');
 function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); }
@@ -42,21 +43,19 @@ $lines = [];
 if ($code) $lines[] = 'Code: ' . $code;
 foreach ($fields as $k => $v) $lines[] = ucfirst(str_replace('_',' ',$k)) . ': ' . $v;
 $subject = 'Oboa Fest — ' . $form . ' — ' . preg_replace('/[\r\n]+/', ' ', $name);
-$headers = "From: Oboa Fest <$FROM>\r\nReply-To: $email\r\nContent-Type: text/plain; charset=UTF-8";
-$ok = @mail($TO[$form], '=?UTF-8?B?' . base64_encode($subject) . '?=', implode("\n", $lines), $headers);
+$ok = send_mail($TO[$form], $subject, implode("\n", $lines), $email);
 
 // Confirmation to the applicant, with the code for checking the status.
 if ($code) {
   $msg = "Hvala na prijavi za masterklas Oboa Fest 10!\nThank you for applying to the Oboa Fest 10 masterclass!\n\n"
        . "Tvoj kod / Your code: $code\n\n"
        . "Status prijave možeš da proveriš ovde / Check your status here:\n" . SITE_URL . "#masterclass\n\n— Oboa Fest";
-  @mail($email, '=?UTF-8?B?' . base64_encode('Oboa Fest — ' . $code) . '?=', $msg,
-        "From: Oboa Fest <$FROM>\r\nReply-To: {$TO['masterclass']}\r\nContent-Type: text/plain; charset=UTF-8");
+  send_mail($email, 'Oboa Fest — ' . $code, $msg, $TO['masterclass']);
 }
 if ($ok && $form === 'newsletter') {
   @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
 }
-if (!$ok) flog('mail() failed for form ' . $form);
+if (!$ok) flog('email not sent for form ' . $form);
 $good = $ok || ($code !== null) || ($form === 'volunteer' && $stored);
 http_response_code($good ? 200 : 500);
 echo json_encode(['ok' => $good, 'code' => $code]);

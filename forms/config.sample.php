@@ -11,6 +11,14 @@ $TO = [
 // Sender address — must be an address on this domain.
 $FROM = 'no-reply@oboafest.com';
 
+// Email: if the host disables PHP mail(), send through SMTP instead.
+// cPanel → Email Accounts → (e.g. no-reply@…) → Connect Devices shows these values.
+// Port 465 = SSL, 587 = STARTTLS. Leave SMTP_HOST empty to use mail().
+const SMTP_HOST = '';
+const SMTP_PORT = 465;
+const SMTP_USER = '';
+const SMTP_PASS = '';
+
 // Admin page password (forms/admin.php). Set it once, then replace the plain
 // text with a hash: run  php -r "echo password_hash('YOUR-PASSWORD', PASSWORD_DEFAULT);"
 // and paste the result into ADMIN_HASH, leaving ADMIN_PASSWORD empty.
