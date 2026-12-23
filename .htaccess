@@ -8,6 +8,9 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Old WordPress addresses go to the home page
+# (not for files such as llms.txt or /.well-known/*: those must return a real 404)
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_URI} !\.[a-z0-9]{2,5}$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ / [L,R=301]
@@ -17,6 +20,8 @@ AddType application/manifest+json .webmanifest
 AddType image/webp .webp
 AddType image/avif .avif
 AddType font/woff2 .woff2
+AddType text/plain .txt
+AddCharset utf-8 .txt .md .json
 
 <IfModule mod_headers.c>
 <FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">

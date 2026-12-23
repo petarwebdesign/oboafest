@@ -1,0 +1,28 @@
+# Oboa Fest
+
+> Oboa Fest is the international oboe festival in Belgrade, Serbia, founded in 2018 by Sanja Romić, Ivana Dakić and Petar Vucelić. Each edition brings a guest mentor for a masterclass, free concerts in the Belgrade Philharmonic Hall, reed-making workshops and an instrument exhibition. The 10th edition takes place 28 June – 1 July 2027 with mentor Philippe Tondre (principal oboe, The Philadelphia Orchestra).
+
+The site is a single-page app available in Serbian, English, German, French, Spanish, Russian, Chinese and Swedish. All concerts are free.
+
+## Festival 2027
+
+- [Masterclass and application](https://oboafest.com/#masterclass): 10 places for active participants, fee 220 EUR (50 EUR deposit), two lessons with the mentor, final concerts, diploma, piano accompanist. Passive participation is also possible.
+- [Programme 2027](https://oboafest.com/#program): masterclass days, mentor recital, final concerts, reed workshops, daily instrument exhibition 10:00–16:00.
+- [Ljubiša Petruševski Prize](https://oboafest.com/#award): awarded since 2022 to the most promising young oboist of the masterclass; the winner gives a recital opening the next festival.
+
+## About
+
+- [About the festival](https://oboafest.com/#about)
+- [Archive of all editions 2018–2026](https://oboafest.com/#archive)
+- [Mentors](https://oboafest.com/#mentors)
+- [Press](https://oboafest.com/#press)
+- [Gallery](https://oboafest.com/#gallery)
+- [Partners and supporters](https://oboafest.com/#partners)
+
+## Practical
+
+- Venue: Belgrade Philharmonic Hall, Studentski trg 11, Belgrade, Serbia
+- [Visiting Belgrade](https://oboafest.com/#belgrade)
+- [Support the festival](https://oboafest.com/#donate)
+- [Contact](https://oboafest.com/#contact): info@oboafest.com
+- [Privacy](https://oboafest.com/#privacy)
