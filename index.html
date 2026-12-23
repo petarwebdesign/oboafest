@@ -282,9 +282,13 @@ html{overflow-x:clip}
 .rtabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
 .rtabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:600 15px var(--sans);cursor:pointer;color:var(--ink)}
 .rtabs button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--onRed)}
-@media(max-width:900px){.revs{grid-template-columns:1fr}.revempty{grid-template-columns:1fr}}
+@media(max-width:900px){.revs{grid-template-columns:1fr}.revempty{grid-template-columns:1fr}
+ #revHome .revs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 calc(-1*max(5vw,18px));padding:0 max(5vw,18px) 6px;scroll-padding:0 max(5vw,18px);scrollbar-width:none}
+ #revHome .revs::-webkit-scrollbar{display:none}
+ #revHome .revs>*{flex:0 0 86%;scroll-snap-align:start}}
+.nodata{display:none!important}
 </style>
-<section data-page="home" class="wrap" style="padding-bottom:clamp(40px,6vw,80px)">
+<section data-page="home" id="revSec" class="wrap" style="padding-bottom:clamp(40px,6vw,80px)">
  <div class="head">
   <div><div class="eyebrow"><svg viewBox="0 0 16 16"><path d="M2 3h12v8H6l-4 3z"/></svg>Reviews</div><h2>Mentors and students on Oboa Fest.</h2></div>
   <a class="link" href="#reviews">All reviews</a>
@@ -1726,15 +1730,10 @@ const PRESS = [
 */
 /* REVIEWS: optional photo:"img/reviews/<name>.jpg" (square, ~200 px) shows a round photo; initials otherwise. */
 const REVIEWS = [
- /* DESIGN PREVIEW — placeholder reviews. Replace with real, approved reviews before going live. */
- {name:"Mentor name", role:"mentor", year:2026, org:"Orchestra name", lang:"la", text:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Donec sed odio dui."},
- {name:"Student name", role:"student", year:2026, org:"Faculty of Music", lang:"la", text:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla vitae elit libero, a pharetra augue."},
- {name:"Student name", role:"student", year:2025, org:"Music school", lang:"la", text:"Cras mattis consectetur purus sit amet fermentum. Maecenas faucibus mollis interdum, aenean lacinia bibendum nulla sed consectetur."},
- {name:"Mentor name", role:"mentor", year:2025, org:"Conservatoire", lang:"la", text:"Vestibulum id ligula porta felis euismod semper. Curabitur blandit tempus porttitor, morbi leo risus porta ac consectetur ac."},
- {name:"Student name", role:"student", year:2024, org:"Secondary music school", lang:"la", text:"Etiam porta sem malesuada magna mollis euismod. Sed posuere consectetur est at lobortis."},
- {name:"Mentor name", role:"mentor", year:2024, org:"Orchestra name", lang:"la", text:"Donec ullamcorper nulla non metus auctor fringilla. Duis mollis, est non commodo luctus, nisi erat porttitor ligula."}
+ /* Real, approved reviews only, e.g.
+ {name:"Ime Prezime", role:"student", year:2026, org:"FMU Beograd", lang:"sr", text:"…"} — role: mentor | student | other */
 ];
-const REVIEWS_SAMPLE = true;
+const REVIEWS_SAMPLE = false;
 /* GALLERY: photos {year,src,en,sr} and YouTube videos {year,yt,en,sr}. See img/gallery/README.txt */
 const GALLERY = [
  {year:2026, src:"img/gallery/2026/01.jpg", th:"img/gallery/2026/t/01.jpg", en:"Rehearsal with piano", sr:"Proba uz klavir"},
@@ -1951,6 +1950,7 @@ const revEmpty=()=>{const R=u().rev;return `<div class="revempty"><div><h3>${esc
 function renderReviews(){
  const R=u().rev, sorted=[...REVIEWS].sort((a,b)=>b.year-a.year);
  const note=REVIEWS_SAMPLE?`<p class="note" style="margin-top:12px">${esc(R.sample)}</p>`:"";
+ $("#revSec").classList.toggle("nodata",!REVIEWS.length);
  $("#revHome").innerHTML=sorted.length?`<div class="revs">${sorted.slice(0,3).map(revCard).join("")}</div>`+note:revEmpty();
  const roles=["all","mentor","student","other"].filter(k=>k==="all"||REVIEWS.some(r=>r.role===k));
  $("#rtabs").innerHTML=REVIEWS.length?roles.map(k=>`<button type="button" data-r="${k}" aria-pressed="${rRole===k}">${esc(R[k])} <small>${k==="all"?REVIEWS.length:REVIEWS.filter(r=>r.role===k).length}</small></button>`).join(""):"";
