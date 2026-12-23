@@ -60,6 +60,13 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     $_SESSION['smtpres'] = $ok ? "Poslato na $to — proveri inbox (i spam)." : "Nije poslato. $last";
     header('Location: admin.php#smtp'); exit;
   }
+  if (isset($_POST['publish'])) {
+    $on = $_POST['publish'] === '1';
+    setting_set('list_published', $on ? '1' : '0');
+    if ($on) setting_set('list_published_at', date('c'));
+    $_SESSION['flash'] = $on ? 'Lista izabranih je objavljena na strani Masterklas.' : 'Lista je sklonjena sa sajta.';
+    header('Location: admin.php'); exit;
+  }
   if (isset($_POST['id'], $_POST['status']) && isset(STATUSES[$_POST['status']])) {
     $q = db()->prepare('SELECT * FROM applications WHERE id=?'); $q->execute([(int)$_POST['id']]); $old = $q->fetch(PDO::FETCH_ASSOC);
     $note = mb_substr(trim($_POST['note'] ?? ''), 0, 500);
@@ -111,6 +118,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
 .chk{margin:0 0 8px;font-size:13px;line-height:1.9}.chk span{display:inline-block;margin-right:10px}.chk .ok{color:#1E7A3C}.chk .no{color:#B3261E;font-weight:700}.elog{max-width:640px;margin:14px auto;font-size:12px;white-space:pre-wrap;background:#fff;border:1px solid #E2E2E2;border-radius:8px;padding:10px}
 .s-deposit{background:#FFF4E5}.s-selected{background:#EAF7EE}.s-declined{background:#F7F7F7;color:#777}.s-waitlist{background:#F0F4FF}
 .cnt{color:#666;font-size:14px}
+.pubbox{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #E2E2E2;border-radius:12px;padding:14px 16px;margin:0 0 18px}.pubbox.on{border-color:#BFE3CB;background:#F3FBF5}.pubbox small{color:#666}button.ghost{background:#fff;color:#111;border:1px solid #C8C8C8}
 .ntf{display:block;margin-top:6px;font-size:13px;color:#555}.flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 14px}
 </style></head><body>
 <?php if (!$in): ?>
@@ -147,6 +155,14 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form>
  </details>
  <?php if (!empty($_SESSION['flash'])) { echo '<p class="flash">' . h($_SESSION['flash']) . '</p>'; unset($_SESSION['flash']); } ?>
+ <?php $pub = setting('list_published') === '1';
+   $nSel = (int) db()->query("SELECT COUNT(*) FROM applications WHERE status IN ('selected','deposit')")->fetchColumn(); ?>
+ <div class="pubbox<?= $pub ? ' on' : '' ?>">
+  <div><b>Lista izabranih na sajtu: <?= $pub ? 'objavljena' : 'nije objavljena' ?></b><br>
+   <small>Na strani Masterklas prikazuje ime i grad/zemlju polaznika sa statusom „Izabran/a“ ili „Kapara uplaćena“ (sada: <?= $nSel ?>). Imejlovi i ostali podaci se ne prikazuju.</small></div>
+  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="publish" value="<?= $pub ? '0' : '1' ?>">
+   <button<?= $pub ? ' class="ghost"' : '' ?>><?= $pub ? 'Skloni listu' : 'Objavi listu' ?></button></form>
+ </div>
  <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
  <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (STATUSES as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>

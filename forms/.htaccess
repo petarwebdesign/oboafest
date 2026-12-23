@@ -1,14 +1,14 @@
 # Only these three scripts can be opened from the web; config.php, db.php and data/ stay private.
 <IfModule mod_authz_core.c>
   Require all denied
-  <FilesMatch "^(submit|status|admin|schedule)\.php$">
+  <FilesMatch "^(submit|status|admin|schedule|list)\.php$">
     Require all granted
   </FilesMatch>
 </IfModule>
 <IfModule !mod_authz_core.c>
   Order deny,allow
   Deny from all
-  <FilesMatch "^(submit|status|admin|schedule)\.php$">
+  <FilesMatch "^(submit|status|admin|schedule|list)\.php$">
     Allow from all
   </FilesMatch>
 </IfModule>

@@ -12,6 +12,7 @@ function db(): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, email TEXT, name TEXT,
     status TEXT DEFAULT "received", note TEXT DEFAULT "", data TEXT, created TEXT, updated TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS hits(bucket TEXT, ts INTEGER)');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS volunteers(
     id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT, name TEXT, data TEXT, created TEXT)');
   return $pdo;
@@ -45,4 +46,12 @@ function rate_ok(string $what, int $max, int $window): bool {
     db()->prepare('INSERT INTO hits(bucket,ts) VALUES(?,?)')->execute([$b, $now]);
   } catch (Throwable $e) { /* storage problem: never block real people */ }
   return true;
+}
+
+function setting(string $k, string $def = ''): string {
+  try { $q = db()->prepare('SELECT v FROM settings WHERE k=?'); $q->execute([$k]); $v = $q->fetchColumn(); return $v === false ? $def : (string) $v; }
+  catch (Throwable $e) { return $def; }
+}
+function setting_set(string $k, string $v): void {
+  db()->prepare('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)')->execute([$k, $v]);
 }
