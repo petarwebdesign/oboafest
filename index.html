@@ -2163,10 +2163,10 @@ $("#icsBtn")?.addEventListener("click",()=>{const b=new Blob([icsFile()],{type:"
   try{history.replaceState(null,"",location.pathname+"#masterclass")}catch(e){}};
  if(cur()!=="masterclass")location.hash="#masterclass";setTimeout(go,400)})();
 /* Public list of selected participants (forms/list.php), shown only when published in admin */
-function renderSelected(){const w=$("#selWrap");if(!w||!FORM_ENDPOINT)return;
- fetch(FORM_ENDPOINT.replace("submit.php","list.php"),{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
+function renderSelected(){const w=$("#selWrap");if(!w||!FORM_ENDPOINT||w.dataset.done)return;w.dataset.done=1;
+ whenNear(w.previousElementSibling||w.parentElement,()=>fetch(FORM_ENDPOINT.replace("submit.php","list.php"),{cache:"no-cache",priority:"low"}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d||!d.published||!d.people||!d.people.length){w.hidden=true;return}
-  $("#selList").innerHTML=d.people.map(p=>`<li><b>${esc(p.name)}</b>${p.from?`<span>${esc(p.from)}</span>`:""}</li>`).join("");w.hidden=false}).catch(()=>{w.hidden=true})}
+  $("#selList").innerHTML=d.people.map(p=>`<li><b>${esc(p.name)}</b>${p.from?`<span>${esc(p.from)}</span>`:""}</li>`).join("");w.hidden=false}).catch(()=>{w.hidden=true}))}
 /* Copy each masterclass application into the team app (tim.oboafest.com → Ljudi → Polaznici, marked NOVO).
    Sent from the visitor's browser, so the team app's per-IP limits apply per applicant.
    The team app must list this site in apply_origins and have applications opened. */
@@ -2384,7 +2384,6 @@ function renderExtras(){renderCountdown();renderToday();renderSchedule();renderV
 /* application status (needs forms/status.php on the server) */
 const STATUS_URL=FORM_ENDPOINT?FORM_ENDPOINT.replace(/submit\.php$/,"status.php"):"";
 if(STATUS_URL)$("#stWrap").hidden=false;
-renderSelected();
 if(ANALYTICS.plausible)$("#anaPriv").hidden=false;
 const STX={en:{nf:"We couldn't find an application with this email and code. Check both and try again.",err:"Checking failed. Try again in a moment.",upd:"Updated"},sr:{nf:"Nismo pronašli prijavu sa ovim imejlom i kodom. Proveri oba podatka i pokušaj ponovo.",err:"Provera nije uspela. Pokušaj ponovo za trenutak.",upd:"Ažurirano"}};
 $("#stForm").addEventListener("submit",async e=>{e.preventDefault();const T=STX[lang]||STX.en,box=$("#stRes"),em=$("#stEmail").value.trim(),cd=$("#stCode").value.trim().toUpperCase();
@@ -2406,7 +2405,7 @@ const LIVE_SCHEDULE_URL="forms/schedule.php";
 const LS={data:{},day:{},busy:{}};
 function lsLang(){return lang==="sr"?"sr":"en"}
 function lsLoad(){const L=lsLang();if(LS.data[L])return Promise.resolve(LS.data[L]);if(LS.busy[L])return LS.busy[L];
- return LS.busy[L]=fetch(LIVE_SCHEDULE_URL+"?lang="+L,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status))
+ return LS.busy[L]=fetch(LIVE_SCHEDULE_URL+"?lang="+L,{cache:"no-cache",priority:"low"}).then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(d=>{if(!d||!Array.isArray(d.events))throw 0;LS.data[L]=d;try{localStorage.setItem("oboa-ls-"+L,JSON.stringify(d))}catch(e){}return d})
   .catch(()=>{let d=null;try{d=JSON.parse(localStorage.getItem("oboa-ls-"+L)||"null")}catch(e){}if(d)LS.data[L]=d;return d})
   .finally(()=>{LS.busy[L]=null})}
@@ -2429,13 +2428,20 @@ function renderLive(id){const box=document.getElementById(id);if(!box)return;
     <button type="button" class="lsb" data-ls="${id}" data-d="1" aria-label="${esc(L==="sr"?"Sledeći dan":"Next day")}" ${i===days.length-1?"disabled":""}>›</button></div>
    ${ev.length?`<ol class="lsl">${ev.map(e=>`<li><span class="lstime">${esc(hm(e.starts_at))}${e.ends_at?`<small>– ${esc(hm(e.ends_at))}</small>`:""}</span><span class="lswhat">${esc(e.title||"")}${e.person?` <b>${esc(e.person)}</b>`:""}${e.location&&e.location!==venue?`<small>${esc(e.location)}</small>`:""}</span></li>`).join("")}</ol>`
     :`<p class="lsempty">${esc(L==="sr"?"Za ovaj dan još nema termina.":"Nothing scheduled for this day yet.")}</p>`}`};
- const L=lsLang();if(LS.data[L])draw(LS.data[L]);else{box.innerHTML=`<p class="lsempty">…</p>`;lsLoad().then(draw)}
+ const L=lsLang();if(LS.data[L]){draw(LS.data[L]);return}
+ let c=null;try{c=JSON.parse(localStorage.getItem("oboa-ls-"+L)||"null")}catch(e){}
+ if(c)draw(c);else box.innerHTML=`<p class="lsempty">…</p>`;
+ whenNear(box,()=>lsLoad().then(d=>{if(d)draw(d)}))
 }
+/* Run fn once the element is close to the viewport, after the page has loaded, so data requests never sit on the critical path */
+function whenNear(el,fn){const go=()=>{if(!("IntersectionObserver"in window)){fn();return}
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:"300px"});io.observe(el)};
+ document.readyState==="complete"?go():addEventListener("load",go,{once:true})}
 function renderLiveHome(){renderLive("lsHome")}
 document.addEventListener("click",e=>{const b=e.target.closest(".lsb");if(!b)return;const id=b.dataset.ls;LS.day[id]=Math.max(0,(LS.day[id]||0)+(+b.dataset.d));renderLive(id)});
 
 /* Render only what the open page needs; the rest renders on visit or when the browser is idle. */
-const RMAP=[[()=>renderLiveHome(),["home"]],[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
+const RMAP=[[()=>renderLiveHome(),["home"]],[()=>renderSelected(),["masterclass"]],[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
 let rDone=new Set(),rGen=0,langReady=false;
 function renderPage(p){for(const e of RMAP)if(!rDone.has(e)&&(e[1]==="*"||e[1].includes(p))){rDone.add(e);e[0]()}}
 async function renderAllSliced(){rDone=new Set();const g=++rGen;let t=performance.now();
