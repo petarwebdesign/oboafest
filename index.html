@@ -1962,7 +1962,7 @@ yrs.innerHTML=EDITIONS.map((e,i)=>`<button role="tab" id="yr-${i}" aria-controls
 /* Partner logo marquee on the About page: colour logos in light mode, white versions (img/partners/white/) in dark mode */
 function renderLogoMarquee(){const t=$("#lgmTrack");if(!t||t.dataset.done)return;t.dataset.done=1;
  const seen=new Set(),list=LOGOS.filter(l=>/\.webp$/.test(l.src)&&!/\/hu\.webp$/.test(l.src)&&!seen.has(l.src)&&seen.add(l.src));
- const one=(l,dup)=>{const f=l.src.split("/").pop(),img=`<img class="c" src="${esc(l.src)}" alt="${dup?"":esc(l.name)}" loading="lazy"><img class="w" src="img/partners/white/${esc(f)}" alt="${dup?"":esc(l.name)}" loading="lazy">`;
+ const one=(l,dup)=>{const f=l.src.split("/").pop(),img=`<img class="c" src="img/partners/clear/${esc(f)}" alt="${dup?"":esc(l.name)}" loading="lazy"><img class="w" src="img/partners/white/${esc(f)}" alt="${dup?"":esc(l.name)}" loading="lazy">`;
   return `<li${dup?' aria-hidden="true"':""}>${l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener"${dup?' tabindex="-1"':""}>${img}</a>`:`<span>${img}</span>`}</li>`};
  t.innerHTML=list.map(l=>one(l,0)).join("")+list.map(l=>one(l,1)).join("")}
 /* Round photos of this edition's mentors (from MENTORS by year) */
@@ -2656,7 +2656,7 @@ footer li{line-height:1.45;margin-bottom:10px}
 .lgmv:hover .lgmt,.lgmv:focus-within .lgmt{animation-play-state:paused}
 .lgmt li{flex:none}.lgmt a,.lgmt span{display:block}
 .lgmt img{display:block;height:clamp(44px,5vw,64px);width:auto;max-width:200px;object-fit:contain}
-.lgmt img.w{display:none}.lgmt img.c{mix-blend-mode:multiply}
+.lgmt img.w{display:none}
 :root[data-mode=dark] .lgmt img.c{display:none}:root[data-mode=dark] .lgmt img.w{display:block;opacity:.85}
 :root[data-mode=dark] .lgmt a:hover img.w{opacity:1}
 @keyframes lgm{to{transform:translateX(calc(-50% - clamp(40px,5vw,72px)/2))}}
