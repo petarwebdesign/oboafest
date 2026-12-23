@@ -6,5 +6,5 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/petarweb/of.petarwebdesign.com/
     - /bin/mkdir -p $DEPLOYPATH/forms/data
-    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='deploy.sh' .-exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ $DEPLOYPATH
+    - /bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='deploy.sh' --exclude='forms/config.php' --exclude='forms/data/*.sqlite*' ./ $DEPLOYPATH
     - /bin/sh -c "[ -f $DEPLOYPATH/forms/config.php ] || cp $DEPLOYPATH/forms/config.sample.php $DEPLOYPATH/forms/config.php"
