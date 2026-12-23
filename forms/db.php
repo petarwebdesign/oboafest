@@ -81,3 +81,26 @@ function respond_early(string $json): void {
   if (function_exists('litespeed_finish_request')) { litespeed_finish_request(); return; }
   @flush();
 }
+
+/* Copy of the database into forms/data/backups (one per day, the last 30 are kept). Returns the file path or ''. */
+function make_backup(bool $force = false): string {
+  $dir = __DIR__ . '/data/backups';
+  if (!is_dir($dir)) @mkdir($dir, 0750, true);
+  if (!is_dir($dir) || !is_writable($dir)) return '';
+  $daily = $dir . '/oboafest-' . date('Y-m-d') . '.sqlite';
+  if (!$force && is_file($daily)) return $daily;
+  $file = $force ? $dir . '/oboafest-' . date('Y-m-d-His') . '.sqlite' : $daily;
+  try {
+    if (is_file($file)) @unlink($file);
+    db()->exec('VACUUM INTO ' . db()->quote($file));
+  } catch (Throwable $e) {
+    if (!@copy(__DIR__ . '/data/oboafest.sqlite', $file)) return '';
+  }
+  $csv = __DIR__ . '/data/newsletter.csv';
+  if (is_file($csv)) @copy($csv, $dir . '/newsletter-' . date('Y-m-d') . '.csv');
+  foreach (['oboafest-*.sqlite', 'newsletter-*.csv'] as $pat) {
+    $all = glob($dir . '/' . $pat) ?: []; sort($all);
+    foreach (array_slice($all, 0, max(0, count($all) - 30)) as $old) @unlink($old);
+  }
+  return $file;
+}

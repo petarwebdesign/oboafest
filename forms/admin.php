@@ -39,8 +39,8 @@ function status_mail(array $app, string $status, string $note): bool {
     . email_button($url, $T['btn']) . email_p($T['q'], true) . email_p($T['bye']), $L);
   return send_mail($app['email'], $T['subj'], $txt, $TO['masterclass'], $html);
 }
-function pw_ok($p){ if (ADMIN_HASH) return password_verify($p, ADMIN_HASH); return ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, $p); }
-if (!ADMIN_HASH && ADMIN_PASSWORD === '') { http_response_code(503); exit('Set ADMIN_PASSWORD or ADMIN_HASH in forms/config.php first.'); }
+function pw_ok($p){ $sh = setting('admin_hash'); if ($sh !== '') return password_verify($p, $sh); if (ADMIN_HASH) return password_verify($p, ADMIN_HASH); return ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, $p); }
+if (!ADMIN_HASH && ADMIN_PASSWORD === '' && setting('admin_hash') === '') { http_response_code(503); exit('Set ADMIN_PASSWORD or ADMIN_HASH in forms/config.php first.'); }
 
 if (isset($_GET['logout'])) { session_destroy(); header('Location: admin.php'); exit; }
 if (!empty($_POST['password'])) {
@@ -58,6 +58,24 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     $ok = send_mail($to, 'Oboa Fest — probni mejl', "Probni mejl sa sajta (admin).\nAko ovo čitaš, slanje radi.");
     $last = is_file(__DIR__ . '/data/error.log') ? trim((string) array_slice(file(__DIR__ . '/data/error.log'), -1)[0]) : '';
     $_SESSION['smtpres'] = $ok ? "Poslato na $to — proveri inbox (i spam)." : "Nije poslato. $last";
+    header('Location: admin.php?tab=settings'); exit;
+  }
+  if (isset($_POST['del'], $_POST['kind'])) {
+    $tbl = ['apps' => 'applications', 'msgs' => 'messages', 'vols' => 'volunteers'][$_POST['kind']] ?? '';
+    if ($tbl) {
+      make_backup(true);
+      db()->prepare("DELETE FROM $tbl WHERE id=?")->execute([(int)$_POST['del']]);
+      $_SESSION['flash'] = 'Obrisano. (Pre brisanja je napravljena rezervna kopija baze.)';
+    }
+    $back = preg_replace('/[^a-z0-9=&_%-]/i', '', (string)($_POST['back'] ?? 'tab=' . $_POST['kind']));
+    header('Location: admin.php?' . $back); exit;
+  }
+  if (isset($_POST['newpw'])) {
+    $n1 = (string)$_POST['newpw']; $n2 = (string)($_POST['newpw2'] ?? '');
+    if (!pw_ok((string)($_POST['oldpw'] ?? ''))) $_SESSION['flash'] = 'Trenutna lozinka nije tačna.';
+    elseif (mb_strlen($n1) < 10) $_SESSION['flash'] = 'Nova lozinka mora imati bar 10 znakova.';
+    elseif ($n1 !== $n2) $_SESSION['flash'] = 'Nove lozinke se ne poklapaju.';
+    else { setting_set('admin_hash', password_hash($n1, PASSWORD_DEFAULT)); $_SESSION['flash'] = 'Lozinka je promenjena. Od sada važi nova lozinka.'; }
     header('Location: admin.php?tab=settings'); exit;
   }
   if (isset($_POST['publish'])) {
@@ -87,6 +105,16 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
   $back = preg_replace('/[^a-z0-9=&_%-]/i', '', (string)($_POST['back'] ?? 'tab=apps'));
   header('Location: admin.php?' . $back . '#a' . (int)($_POST['id'] ?? 0)); exit;
 }
+if ($in && isset($_GET['backup'])) {
+  $f = make_backup(true);
+  if ($f && is_file($f)) {
+    header('Content-Type: application/octet-stream');
+    header('Content-Disposition: attachment; filename="' . basename($f) . '"');
+    header('Content-Length: ' . filesize($f)); readfile($f); exit;
+  }
+  $_SESSION['flash'] = 'Kopija nije napravljena — proveri da li je forms/data upisiv.'; header('Location: admin.php?tab=settings'); exit;
+}
+if ($in) make_backup(false);
 if ($in && isset($_GET['csv'])) {
   $t = $_GET['csv'] === 'volunteers' ? 'volunteers' : 'applications';
   header('Content-Type: text/csv; charset=utf-8');
@@ -166,6 +194,8 @@ input[type=search]{min-width:240px}
 button{font:inherit;font-weight:600;padding:7px 16px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer}
 button.ghost,.btn2{background:#fff;color:#111;border:1px solid #C8C8C8;text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
 .ntf{font-size:13px;color:#555}
+.del{display:inline;margin:0}button.x{background:none;color:#B3261E;padding:4px 0;font-weight:500;font-size:13px;margin-top:6px}button.x:hover{text-decoration:underline}
+.pw{display:grid;gap:8px;max-width:360px}.pw input{font:inherit;padding:8px 10px;border:1px solid #C8C8C8;border-radius:8px}.pw button{justify-self:start}
 .flash{background:#EAF7EE;border:1px solid #BFE3CB;border-radius:10px;padding:10px 14px;margin:0 0 16px}
 .pub{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 16px;margin:0 0 16px}
 .pub.on{border-color:#BFE3CB;background:#F3FBF5}.pub small{color:var(--mut)}
@@ -267,7 +297,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
    <td><form class="edit" method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>"><input type="hidden" name="back" value="<?= h($back) ?>">
     <div class="row"><select name="status"><?php foreach ($ORDER as $k) { $l = $S[$k]; echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; } ?></select>
     <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena za polaznika" maxlength="500"> <button>Sačuvaj</button></div>
-    <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form></td></tr>
+    <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form><form class="del" method="post" onsubmit="return confirm('Obrisati trajno? Rezervna kopija se pravi automatski.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="apps"><input type="hidden" name="del" value="<?= (int)$a['id'] ?>"><input type="hidden" name="back" value="<?= h($back) ?>"><button class="x" title="Obriši">Obriši</button></form></td></tr>
  <?php endforeach; ?>
  </table><?php endif; ?>
 
@@ -280,7 +310,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   <tr><td><small><?= h(fdate($m['created'], true)) ?></small><br><span class="pill"><?= h($FN[$m['form']] ?? $m['form']) ?></span></td>
    <td><b><?= h($m['name']) ?></b><br><a href="mailto:<?= h($m['email']) ?>?subject=<?= rawurlencode('Re: ' . ($d['topic'] ?? 'Oboa Fest')) ?>"><?= h($m['email']) ?></a></td>
    <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
-   <td class="hide-s"><?= $m['sent'] ? '<span class="pill s-selected">poslat</span>' : '<span class="pill" style="background:#FDE7E4;color:#B3261E">nije poslat</span>' ?></td></tr>
+   <td class="hide-s"><?= $m['sent'] ? '<span class="pill s-selected">poslat</span>' : '<span class="pill" style="background:#FDE7E4;color:#B3261E">nije poslat</span>' ?><form class="del" method="post" onsubmit="return confirm('Obrisati trajno? Rezervna kopija se pravi automatski.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="msgs"><input type="hidden" name="del" value="<?= (int)$m['id'] ?>"><input type="hidden" name="back" value="<?= h('tab=msgs') ?>"><button class="x" title="Obriši">Obriši</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
 
 <?php elseif ($tab === 'vols'): ?>
@@ -288,7 +318,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <?php if (!$vols): ?><div class="card empty">Još nema volontera.</div><?php else: ?>
  <table><tr><th>Ime i imejl</th><th>Dani</th><th>Pomoć</th><th>Telefon / poruka</th></tr>
  <?php foreach ($vols as $v): $d = json_decode($v['data'], true) ?: []; ?>
-  <tr><td><b><?= h($v['name']) ?></b><br><a href="mailto:<?= h($v['email']) ?>"><?= h($v['email']) ?></a><br><small><?= h(fdate($v['created'], true)) ?></small></td><td><?= h($d['days'] ?? '') ?></td><td><?= h($d['help'] ?? '') ?></td><td><?= h($d['phone'] ?? '') ?><br><?= nl2br(h($d['message'] ?? '')) ?></td></tr>
+  <tr><td><b><?= h($v['name']) ?></b><br><a href="mailto:<?= h($v['email']) ?>"><?= h($v['email']) ?></a><br><small><?= h(fdate($v['created'], true)) ?></small></td><td><?= h($d['days'] ?? '') ?></td><td><?= h($d['help'] ?? '') ?></td><td><?= h($d['phone'] ?? '') ?><br><?= nl2br(h($d['message'] ?? '')) ?><form class="del" method="post" onsubmit="return confirm('Obrisati trajno? Rezervna kopija se pravi automatski.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="vols"><input type="hidden" name="del" value="<?= (int)$v['id'] ?>"><input type="hidden" name="back" value="<?= h('tab=vols') ?>"><button class="x" title="Obriši">Obriši</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
 
 <?php else:
@@ -307,6 +337,18 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   <p class="mut" style="margin:0 0 12px"><?= h($info) ?></p>
   <?php if (!empty($_SESSION['smtpres'])) { echo '<p><b>' . h($_SESSION['smtpres']) . '</b></p>'; unset($_SESSION['smtpres']); } ?>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button name="smtptest" value="1">Pošalji probni mejl</button></form></div>
+<?php $bks = glob(__DIR__ . '/data/backups/oboafest-*.sqlite') ?: []; rsort($bks); ?>
+ <div class="card set"><h2>Rezervne kopije</h2>
+  <p class="mut" style="margin:0 0 10px">Kopija baze se pravi sama jednom dnevno kad otvoriš admin i pre svakog brisanja; čuva se poslednjih 30. Za kopiju i kad niko ne otvara admin, u cPanelu → Cron Jobs dodaj jednom dnevno:<br><code>php <?= h(__DIR__) ?>/backup.php</code></p>
+  <p style="margin:0 0 10px"><?= $bks ? 'Poslednja: <b>' . h(fdate(date('c', filemtime($bks[0])), true)) . '</b> · ukupno ' . count($bks) : '<b>Još nema kopija.</b>' ?></p>
+  <a class="btn2" href="?backup=1">Napravi i preuzmi kopiju sada</a></div>
+ <div class="card set"><h2>Lozinka</h2>
+  <form method="post" class="pw"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+   <input type="password" name="oldpw" placeholder="Trenutna lozinka" required autocomplete="current-password">
+   <input type="password" name="newpw" placeholder="Nova lozinka (bar 10 znakova)" required minlength="10" autocomplete="new-password">
+   <input type="password" name="newpw2" placeholder="Ponovi novu lozinku" required minlength="10" autocomplete="new-password">
+   <button>Promeni lozinku</button></form>
+  <p class="mut" style="margin:10px 0 0;font-size:13px">Nova lozinka se čuva šifrovano u bazi i važi umesto one iz config.php.</p></div>
  <div class="card set"><h2>Dnevnik <small class="mut">(najnovije gore, forms/data/error.log)</small></h2>
   <?= $log ? '<pre>' . h(implode('', $log)) . '</pre>' : '<p class="mut">Prazno.</p>' ?></div>
 <?php endif; ?>
