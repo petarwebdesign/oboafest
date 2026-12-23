@@ -170,7 +170,7 @@ footer .brand img{height:88px}
  <div class="wrap">
   <a class="brand" href="#home" aria-label="Oboa Fest home"><img src="img/logo.png" alt="Oboa Fest" width="61" height="73"></a>
   <nav class="nav" aria-label="Main">
-   <a href="#about">About</a><a href="#program">Programme</a><div class="dd"><a href="#archive" class="ddt" aria-haspopup="true">Archive<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a><div class="ddm"><a href="#archive">Editions</a><a href="#award">Petruševski Prize</a><a href="#mentors">Mentors</a><a href="#gallery">Gallery</a><a href="#press">Press</a><a href="#reviews">Reviews</a><a href="#partners">Partners</a></div></div><a href="#masterclass">Masterclass</a><a href="#belgrade">Belgrade</a><a href="#contact">Contact</a>
+   <a href="#about">About</a><a href="#program">Programme</a><div class="dd"><a href="#archive" class="ddt" aria-haspopup="true">Archive<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a><div class="ddm"><a href="#archive">Editions</a><a href="#award">Petruševski Prize</a><a href="#mentors">Mentors</a><a href="#gallery">Gallery</a><a href="#press">Press</a><a href="#reviews">Reviews</a><a href="#partners">Partners</a></div></div><a href="#masterclass">Masterclass</a><a href="#contact">Contact</a>
   </nav>
   <div class="topR"><a class="livepill" id="livePill" href="#program" hidden target="_blank" rel="noopener"><i></i><span>Live</span></a><button class="btn line install" id="installBtn" hidden style="min-height:40px;font-size:14px;font-weight:500;padding:0 14px">Install app</button><a class="btn dark" href="#donate">Donate</a><a class="btn apply" href="#masterclass">Apply now</a></div>
  </div>
@@ -185,7 +185,7 @@ footer .brand img{height:88px}
 </nav>
 <div class="sheet" id="moreSheet" role="dialog" aria-modal="true" aria-label="More pages" hidden>
  <div><button class="x" type="button" data-close>Close</button><div class="langwrap" style="margin:6px 0 10px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.5 2.7 15.5 0 18M12 3c-2.7 2.5-2.7 15.5 0 18"/></svg><select class="langsel" aria-label="Language"><option value="sr">Srpski</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option><option value="zh">中文</option><option value="sv">Svenska</option></select></div>
-  <a href="#about">About the festival</a><a href="#program">Programme 2027</a><a href="#belgrade">Visiting Belgrade</a><a href="#archive">Archive</a><div class="sub"><a href="#award">Petruševski Prize</a><a href="#mentors">Mentors</a><a href="#gallery">Gallery</a><a href="#press">Press</a><a href="#reviews">Reviews</a><a href="#partners">Sponsors and friends</a></div><a href="#contact">Contact</a><a href="#" id="sheetInstall">Install the app</a>
+  <a href="#about">About the festival</a><a href="#program">Programme 2027</a><a href="#archive">Archive</a><div class="sub"><a href="#award">Petruševski Prize</a><a href="#mentors">Mentors</a><a href="#gallery">Gallery</a><a href="#press">Press</a><a href="#reviews">Reviews</a><a href="#partners">Sponsors and friends</a></div><a href="#contact">Contact</a><a href="#" id="sheetInstall">Install the app</a>
  </div>
 </div>
 
@@ -376,12 +376,10 @@ td.time{white-space:nowrap}
 </style>
 <section data-page="home" class="wrap sec" style="padding-top:20px">
  <div class="head">
-  <div><div class="eyebrow"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg>Festival programme</div><h2>Oboa Fest IX at a glance</h2></div>
-  <a class="link" href="#archive">See every edition</a>
+  <div><div class="eyebrow"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l3 2"/></svg>Festival programme</div><h2>Oboa Fest 10 day by day</h2></div>
+  <a class="link" href="#program">Full programme</a>
  </div>
- <div class="days" role="tablist" aria-label="Festival days" id="days" data-dyn></div>
- <table><thead><tr><th>Time</th><th>Type</th><th>Programme</th><th>With</th></tr></thead><tbody id="sched" data-dyn></tbody></table>
- <p class="note" style="margin-top:14px">The ninth edition, 27–30 June 2026, Belgrade Philharmonic Hall. The 2027 programme will appear here once announced.</p>
+ <div class="ls" id="lsHome" data-dyn></div>
 </section>
 
 <!-- ================= HOME: PROMO PAIR ================= -->
@@ -1432,7 +1430,7 @@ const SR = {"Thank you!":"Hvala!","For your sincere support over the years.":"Na
 "The Petruševski Prize":"Nagrada Petruševski","The most promising young oboist wins a cash award and opens next year’s festival.":"Najperspektivniji mladi oboista dobija novčanu nagradu i otvara festival naredne godine.",
 "Instruments to try":"Instrumenti za probu","Buffet Crampon, Marigaux, Howarth of London and Bulgheroni have exhibited with us.":"Buffet Crampon, Marigaux, Howarth of London i Bulgheroni izlagali su kod nas.",
 "Reed-making workshops":"Radionice pravljenja piskova","Learn the craft from cane to finished reed, with specialists from abroad.":"Nauči zanat od trske do gotovog piska, uz stručnjake iz inostranstva.",
-"Festival programme":"Program festivala","Oboa Fest IX at a glance":"Oboa Fest IX ukratko","See every edition":"Pogledaj sva izdanja","Time":"Vreme","Type":"Vrsta","Programme":"Program","With":"Izvođači",
+"Festival programme":"Program festivala","Oboa Fest IX at a glance":"Oboa Fest IX ukratko","Oboa Fest 10 day by day":"Oboa Fest 10 dan po dan","Full programme":"Ceo program","See every edition":"Pogledaj sva izdanja","Time":"Vreme","Type":"Vrsta","Programme":"Program","With":"Izvođači",
 "The ninth edition, 27–30 June 2026, Belgrade Philharmonic Hall. The 2027 programme will appear here once announced.":"Deveto izdanje, 27–30. jun 2026, Sala Beogradske filharmonije. Program za 2027. biće objavljen ovde čim bude poznat.",
 "Start today":"Počni danas","Every Oboa Fest concert is completely free.":"Svi koncerti Oboa Festa su potpuno besplatni.",
 "Help keep it that way: one donation covers a student’s seat, a reed, or a mentor’s lesson.":"Pomozi da tako i ostane: jedna donacija pokriva mesto za učenika, pisak ili čas sa mentorom.","Support the festival":"Podrži festival",
@@ -1830,11 +1828,11 @@ $$(".pill").forEach(p=>pillObs.observe(p));
 
 /* ---------- schedule ---------- */
 let dayI=0;
-function renderDays(){$("#days").innerHTML=SCHEDULE.map((d,i)=>`<button role="tab" id="day-${i}" aria-selected="${i===dayI}">${esc(lang==="sr"?d.dsr:d.day)}</button>`).join("")}
-function showDay(i){dayI=i;$$("#days button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));
+function renderDays(){if(!$("#days"))return;$("#days").innerHTML=SCHEDULE.map((d,i)=>`<button role="tab" id="day-${i}" aria-selected="${i===dayI}">${esc(lang==="sr"?d.dsr:d.day)}</button>`).join("")}
+function showDay(i){if(!$("#days"))return;dayI=i;$$("#days button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));
  const sr=lang==="sr";
  $("#sched").innerHTML=SCHEDULE[i].rows.map(r=>`<tr><td class="time">${esc(sr&&r[6]?r[6]:r[0])}</td><td><span class="tag ${r[1]}">${u().tag[r[1]]}</span></td><td class="prog">${esc(sr?r[4]:r[2])}</td><td class="who">${esc(sr?r[5]:r[3])}</td></tr>`).join("")}
-$("#days").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showDay(+b.id.slice(4))});
+$("#days")?.addEventListener("click",e=>{const b=e.target.closest("button");if(b)showDay(+b.id.slice(4))});
 
 /* ---------- reviews ---------- */
 let rRole="all";
@@ -1982,9 +1980,11 @@ function renderProgram(){
  const body=groups.map(g=>{const h=g.k?dayLbl(g.k):null;return `<section class="pday"><div class="pdh">${h?`<b>${esc(h.d)}</b><span>${esc(h.w)}</span>`:`<b>${esc(T.tba)}</b>`}</div><div class="pevs">${g.items.map(card).join("")}</div></section>`}).join("");
  $("#progPage").innerHTML=`${PROGRAM_DRAFT?`<div class="pdraft">${esc(T.draft)}</div>`:""}
   ${FEST_2027.start?`<div class="pdates"><b>${esc(fmtRange(FEST_2027.start,FEST_2027.end))}</b><span>${esc(T.hall)}</span></div>`:""}
+  <div class="lswrap"><h2>${esc(lang==="sr"?"Satnica po danima":"Schedule day by day")}</h2><div class="ls" id="lsProg"></div></div>
   ${myProgramHTML()}
   ${body}
   <div class="pfoot"><a class="btn" href="#masterclass">${esc(T.apply)}</a><a class="link" href="#belgrade">${esc(T.belgrade)}</a></div>`;
+ renderLive("lsProg");
 }
 document.addEventListener("click",e=>{const f=e.target.closest("[data-pf]");if(f){progF=f.dataset.pf;renderProgram();return}
  const c=e.target.closest("[data-evi]");if(c){const ev=PROGRAM_2027[+c.dataset.evi];const b=new Blob([evIcs(ev)],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="oboafest-"+ev.date+".ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}});
@@ -2338,8 +2338,41 @@ function renderAward(){const el=$("#awList");if(!el)return;const sr=lang==="sr";
  el.innerHTML=[...PRIZE].reverse().map(([y,n])=>`<li><span class="ay">${y}</span><div><b>${esc(n)}</b>${PRIZE_NOTE[y]?`<small>${esc(sr?PRIZE_NOTE[y].sr:PRIZE_NOTE[y].en)}</small>`:""}</div></li>`).join("")}
 
 function renderAll(){renderExtras();renderAward();renderMode();renderReviews();renderPress();renderGallery();renderMentors();renderDates();renderBelgrade();renderChat();renderSocial();renderProgram();renderMcMentor();renderThanks();renderDays();showDay(dayI);showEd(edI,false,false);renderPay();renderDonors();renderTiers()}
+/* ===== Live schedule from the team app (tim.oboafest.com) via forms/schedule.php ===== */
+const LIVE_SCHEDULE_URL="forms/schedule.php";
+const LS={data:{},day:{},busy:{}};
+function lsLang(){return lang==="sr"?"sr":"en"}
+function lsLoad(){const L=lsLang();if(LS.data[L])return Promise.resolve(LS.data[L]);if(LS.busy[L])return LS.busy[L];
+ return LS.busy[L]=fetch(LIVE_SCHEDULE_URL+"?lang="+L,{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(d=>{if(!d||!Array.isArray(d.events))throw 0;LS.data[L]=d;try{localStorage.setItem("oboa-ls-"+L,JSON.stringify(d))}catch(e){}return d})
+  .catch(()=>{let d=null;try{d=JSON.parse(localStorage.getItem("oboa-ls-"+L)||"null")}catch(e){}if(d)LS.data[L]=d;return d})
+  .finally(()=>{LS.busy[L]=null})}
+function lsDays(d){const f=(d&&d.fest)||{},a=f.start||FEST_2027.start,b=f.end||FEST_2027.end,out=[];if(!a)return out;
+ let t=new Date(a+"T12:00:00");const e=new Date((b||a)+"T12:00:00");while(t<=e&&out.length<14){out.push(t.toISOString().slice(0,10));t.setDate(t.getDate()+1)}return out}
+function renderLive(id){const box=document.getElementById(id);if(!box)return;
+ const draw=d=>{const L=lsLang(),days=lsDays(d);
+  if(!d||!days.length){box.innerHTML=`<p class="lsempty">${esc(L==="sr"?"Satnica će biti objavljena uskoro.":"The schedule will be published soon.")}</p>`;return}
+  const today=new Date().toISOString().slice(0,10);
+  if(LS.day[id]==null){const k=days.indexOf(today);LS.day[id]=k>=0?k:0}
+  const i=Math.min(LS.day[id],days.length-1),day=days[i],venue=(d.fest&&d.fest.venue)||"";
+  const ev=d.events.filter(e=>(e.starts_at||"").slice(0,10)===day).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
+  const dt=new Date(day+"T12:00:00"),loc=LOCALE[lang]||"en-GB";
+  const title=dt.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const sub=L==="sr"?`Dan ${i+1} / ${days.length}`:`Day ${i+1} of ${days.length}`;
+  const hm=x=>x?x.slice(11,16):"";
+  box.innerHTML=`${venue?`<p class="lsv">${esc(venue)}</p>`:""}
+   <div class="lsnav"><button type="button" class="lsb" data-ls="${id}" data-d="-1" aria-label="${esc(L==="sr"?"Prethodni dan":"Previous day")}" ${i===0?"disabled":""}>‹</button>
+    <div class="lst"><strong>${esc(title.charAt(0).toUpperCase()+title.slice(1))}</strong><span>${esc(sub)}</span></div>
+    <button type="button" class="lsb" data-ls="${id}" data-d="1" aria-label="${esc(L==="sr"?"Sledeći dan":"Next day")}" ${i===days.length-1?"disabled":""}>›</button></div>
+   ${ev.length?`<ol class="lsl">${ev.map(e=>`<li><span class="lstime">${esc(hm(e.starts_at))}${e.ends_at?`<small>– ${esc(hm(e.ends_at))}</small>`:""}</span><span class="lswhat">${esc(e.title||"")}${e.person?` <b>${esc(e.person)}</b>`:""}${e.location&&e.location!==venue?`<small>${esc(e.location)}</small>`:""}</span></li>`).join("")}</ol>`
+    :`<p class="lsempty">${esc(L==="sr"?"Za ovaj dan još nema termina.":"Nothing scheduled for this day yet.")}</p>`}`};
+ const L=lsLang();if(LS.data[L])draw(LS.data[L]);else{box.innerHTML=`<p class="lsempty">…</p>`;lsLoad().then(draw)}
+}
+function renderLiveHome(){renderLive("lsHome")}
+document.addEventListener("click",e=>{const b=e.target.closest(".lsb");if(!b)return;const id=b.dataset.ls;LS.day[id]=Math.max(0,(LS.day[id]||0)+(+b.dataset.d));renderLive(id)});
+
 /* Render only what the open page needs; the rest renders on visit or when the browser is idle. */
-const RMAP=[[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
+const RMAP=[[()=>renderLiveHome(),["home"]],[()=>renderExtras(),["masterclass","privacy"]],[()=>renderAward(),["award"]],[()=>renderMode(),"*"],[()=>renderReviews(),["home","reviews"]],[()=>renderPress(),["archive","press"]],[()=>renderGallery(),["gallery"]],[()=>renderMentors(),["mentors"]],[()=>renderDates(),"*"],[()=>renderBelgrade(),["belgrade"]],[()=>renderChat(),["contact"]],[()=>renderSocial(),"*"],[()=>renderProgram(),["program"]],[()=>renderMcMentor(),["masterclass"]],[()=>renderThanks(),["home"]],[()=>renderDays(),["home"]],[()=>showDay(dayI),["home"]],[()=>showEd(edI,false,false),["archive"]],[()=>renderPay(),["donate"]],[()=>renderDonors(),["donate"]],[()=>renderTiers(),["partners"]]];
 let rDone=new Set(),rGen=0,langReady=false;
 function renderPage(p){for(const e of RMAP)if(!rDone.has(e)&&(e[1]==="*"||e[1].includes(p))){rDone.add(e);e[0]()}}
 async function renderAllSliced(){rDone=new Set();const g=++rGen;let t=performance.now();
@@ -2445,6 +2478,21 @@ footer li{line-height:1.45;margin-bottom:10px}
 @media(max-width:860px){.awwin{position:static}}
 /* Desktop: no install button in the header (the first-visit popup still offers it) */
 @media(min-width:861px){#installBtn{display:none!important}}
+
+/* Live schedule (same layout as the team app) */
+.ls{max-width:720px}
+.lswrap{margin:0 0 clamp(36px,5vw,56px)}.lswrap h2{margin:0 0 14px}
+.lsv{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.lsnav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;margin:0 0 14px}
+.lsb{width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 22px/1 var(--sans);cursor:pointer}
+.lsb:disabled{opacity:.35;cursor:default}.lsb:not(:disabled):hover{border-color:var(--ink)}
+.lst{text-align:center}.lst strong{display:block;font-size:clamp(18px,2.2vw,22px)}.lst span{font-size:13px;color:var(--muted)}
+.lsl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.lsl li{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:16px 18px;border-left:3px solid var(--red)}
+.lsl li+li{border-top:1px solid var(--line)}
+.lstime{font-weight:700;font-variant-numeric:tabular-nums}.lstime small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.lswhat{font-weight:600}.lswhat b{color:var(--redInk,var(--red))}.lswhat small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.lsempty{padding:18px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);margin:0}
 </style>
 </body>
 </html>
