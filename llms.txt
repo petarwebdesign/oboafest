@@ -6,7 +6,7 @@ The site is a single-page app available in Serbian, English, German, French, Spa
 
 ## Festival 2027
 
-- [Masterclass and application](https://oboafest.com/#masterclass): 10 places for active participants, fee 220 EUR (50 EUR deposit), two lessons with the mentor, final concerts, diploma, piano accompanist. Passive participation is also possible.
+- [Masterclass and application](https://oboafest.com/#masterclass): 10 places for active participants, fee 220 EUR, two lessons with the mentor, final concerts, diploma, piano accompanist. Passive participation is also possible.
 - [Programme 2027](https://oboafest.com/#program): masterclass days, mentor recital, final concerts, reed workshops, daily instrument exhibition 10:00–16:00.
 - [Ljubiša Petruševski Prize](https://oboafest.com/#award): awarded since 2022 to the most promising young oboist of the masterclass; the winner gives a recital opening the next festival.
 

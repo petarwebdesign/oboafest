@@ -31,7 +31,7 @@ const SITE_URL = 'https://oboafest.com/';
 // Application statuses, in order. Keys are stored; labels are shown to applicants.
 const STATUSES = [
   'received' => ['en' => 'Application received',              'sr' => 'Prijava je primljena'],
-  'deposit'  => ['en' => 'Deposit received — place reserved',  'sr' => 'Kapara je uplaćena — mesto je rezervisano'],
+  'deposit'  => ['en' => 'Payment received — place confirmed', 'sr' => 'Uplata je primljena — mesto je potvrđeno'],
   'selected' => ['en' => 'Selected — see you in Belgrade!',    'sr' => 'Izabran/a si — vidimo se u Beogradu!'],
   'waitlist' => ['en' => 'On the waiting list',                'sr' => 'Na listi čekanja'],
   'declined' => ['en' => 'Not selected this year',             'sr' => 'Ove godine nisi izabran/a'],

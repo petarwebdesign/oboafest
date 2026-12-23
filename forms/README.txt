@@ -10,7 +10,7 @@ Oboa Fest — forms on the server (cPanel)
    Then the forms send directly, applicants get a code, and the
    "Check your application status" box appears on the Masterclass page.
 4. Organisers' page: https://oboafest.com/forms/admin.php
-   - change each applicant's status (received / deposit / selected / waiting list / not selected)
+   - change each applicant's status (received / payment received / selected / waiting list / not selected)
      and add a note; the applicant sees both when checking with email + code;
    - volunteers are listed below; both lists export to CSV.
 5. Data is kept in forms/data/oboafest.sqlite (and newsletter.csv). The folder is blocked

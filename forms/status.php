@@ -14,5 +14,5 @@ $q = db()->prepare('SELECT status, note, updated FROM applications WHERE code=? 
 $q->execute([$code, $email]);
 $r = $q->fetch(PDO::FETCH_ASSOC);
 if (!$r) { http_response_code(404); exit('{"ok":false,"error":"notfound"}'); }
-$st = STATUSES[$r['status']] ?? STATUSES['received'];
+$S = statuses(); $st = $S[$r['status']] ?? $S['received'];
 echo json_encode(['ok' => true, 'status' => $r['status'], 'label' => $st, 'note' => $r['note'], 'updated' => $r['updated']], JSON_UNESCAPED_UNICODE);

@@ -17,16 +17,16 @@ function status_mail(array $app, string $status, string $note): bool {
   $d = json_decode($app['data'], true) ?: [];
   $L = (($d['lang'] ?? 'sr') === 'sr') ? 'sr' : 'en';
   $first = trim(explode(' ', $app['name'])[0]);
-  $label = STATUSES[$status][$L] ?? $status;
+  $label = statuses()[$status][$L] ?? $status;
   $url = SITE_URL . '?status=' . $app['code'] . '#masterclass';
   $T = $L === 'sr' ? [
     'subj' => 'Masterklas Oboa Fest 10 — ' . $label, 'h1' => 'Novost o tvojoj prijavi', 'hi' => 'Zdravo ', 'intro' => 'status tvoje prijave za masterklas Oboa Fest 10 je promenjen:',
     'st' => 'Novi status', 'note' => 'Poruka organizatora', 'btn' => 'Pogledaj status prijave', 'q' => 'Imaš pitanje? Samo odgovori na ovaj mejl.', 'bye' => 'Pozdrav,<br><b>Oboa Fest tim</b>',
-    'extra' => ['selected' => 'Čestitamo! Da potvrdiš mesto, uplati kaparu od 50 € — podaci za uplatu su na strani Masterklas.', 'deposit' => 'Hvala, kapara je evidentirana i mesto ti je sačuvano. Raspored časova stiže pre festivala.', 'waitlist' => 'Javićemo ti se odmah ako se oslobodi mesto.', 'declined' => 'Hvala ti na prijavi — nadamo se da se vidimo na koncertima festivala, ulaz je slobodan.']
+    'extra' => ['selected' => 'Čestitamo! Podaci za uplatu kotizacije su na strani Masterklas — uplata najkasnije dve nedelje pred početak ili u gotovini prvog dana.', 'deposit' => 'Hvala, uplata je evidentirana i mesto ti je potvrđeno. Raspored časova stiže pre festivala.', 'waitlist' => 'Javićemo ti se odmah ako se oslobodi mesto.', 'declined' => 'Hvala ti na prijavi — nadamo se da se vidimo na koncertima festivala, ulaz je slobodan.']
   ] : [
     'subj' => 'Oboa Fest 10 masterclass — ' . $label, 'h1' => 'An update on your application', 'hi' => 'Hello ', 'intro' => 'the status of your application for the Oboa Fest 10 masterclass has changed:',
     'st' => 'New status', 'note' => 'Message from the organisers', 'btn' => 'View application status', 'q' => 'Any questions? Just reply to this email.', 'bye' => 'Best regards,<br><b>The Oboa Fest team</b>',
-    'extra' => ['selected' => 'Congratulations! To confirm your place, please pay the 50 € deposit — payment details are on the Masterclass page.', 'deposit' => 'Thank you, your deposit is recorded and your place is reserved. The lesson schedule will follow before the festival.', 'waitlist' => 'We will let you know straight away if a place becomes free.', 'declined' => 'Thank you for applying — we hope to see you at the festival concerts, admission is free.']
+    'extra' => ['selected' => 'Congratulations! Payment details for the fee are on the Masterclass page — pay no later than two weeks before the start, or in cash on the first day.', 'deposit' => 'Thank you, your payment is recorded and your place is confirmed. The lesson schedule will follow before the festival.', 'waitlist' => 'We will let you know straight away if a place becomes free.', 'declined' => 'Thank you for applying — we hope to see you at the festival concerts, admission is free.']
   ];
   $extra = $T['extra'][$status] ?? '';
   $txt = $T['hi'] . $first . ",\n\n" . $T['intro'] . "\n\n" . $label . "\n\n" . ($extra ? $extra . "\n\n" : '') . ($note !== '' ? $T['note'] . ":\n" . $note . "\n\n" : '')
@@ -159,12 +159,12 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
    $nSel = (int) db()->query("SELECT COUNT(*) FROM applications WHERE status IN ('selected','deposit')")->fetchColumn(); ?>
  <div class="pubbox<?= $pub ? ' on' : '' ?>">
   <div><b>Lista izabranih na sajtu: <?= $pub ? 'objavljena' : 'nije objavljena' ?></b><br>
-   <small>Na strani Masterklas prikazuje ime i grad/zemlju polaznika sa statusom „Izabran/a“ ili „Kapara uplaćena“ (sada: <?= $nSel ?>). Imejlovi i ostali podaci se ne prikazuju.</small></div>
+   <small>Na strani Masterklas prikazuje ime i grad/zemlju polaznika sa statusom „Izabran/a“ ili „Uplata je primljena“ (sada: <?= $nSel ?>). Imejlovi i ostali podaci se ne prikazuju.</small></div>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="publish" value="<?= $pub ? '0' : '1' ?>">
    <button<?= $pub ? ' class="ghost"' : '' ?>><?= $pub ? 'Skloni listu' : 'Objavi listu' ?></button></form>
  </div>
  <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
- <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (STATUSES as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
+ <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (statuses() as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>
  <?php foreach ($apps as $a): $d = json_decode($a['data'], true) ?: []; ?>
   <tr id="a<?= (int)$a['id'] ?>" class="s-<?= h($a['status']) ?>">
@@ -172,7 +172,7 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
    <td><b><?= h($a['name']) ?></b><br><a href="mailto:<?= h($a['email']) ?>"><?= h($a['email']) ?></a></td>
    <td><details><summary>Prikaži</summary><?php foreach ($d as $k => $v) if (!in_array($k, ['name','email'])) echo '<div><b>' . h($k) . ':</b> ' . h($k === 'dob' ? fdate($v) : $v) . '</div>'; ?></details></td>
    <td><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="id" value="<?= (int)$a['id'] ?>">
-    <select name="status"><?php foreach (STATUSES as $k => $l) echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; ?></select>
+    <select name="status"><?php foreach (statuses() as $k => $l) echo '<option value="' . h($k) . '"' . ($k === $a['status'] ? ' selected' : '') . '>' . h($l['sr']) . '</option>'; ?></select>
     <input type="text" name="note" value="<?= h($a['note']) ?>" placeholder="Napomena (vidi je polaznik)" maxlength="500"> <button>Sačuvaj</button>
     <label class="ntf"><input type="checkbox" name="notify" value="1" checked> pošalji mejl polazniku</label></form></td></tr>
  <?php endforeach; if (!$apps) echo '<tr><td colspan="4">Još nema prijava.</td></tr>'; ?>

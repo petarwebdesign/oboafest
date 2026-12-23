@@ -55,3 +55,10 @@ function setting(string $k, string $def = ''): string {
 function setting_set(string $k, string $v): void {
   db()->prepare('INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)')->execute([$k, $v]);
 }
+
+/* Status labels. 'deposit' now means the fee is paid (there is no separate deposit any more). */
+function statuses(): array {
+  $s = STATUSES;
+  $s['deposit'] = ['en' => 'Payment received — place confirmed', 'sr' => 'Uplata je primljena — mesto je potvrđeno'];
+  return $s;
+}
