@@ -537,7 +537,8 @@ td.time{white-space:nowrap}
 .pst-ph{position:absolute;inset:0;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 .pst-ph b{font-size:64px;letter-spacing:-.05em;line-height:.9}.pst-ph small{font-size:13.5px;opacity:.9}
 .pst-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
-.pst-box.has{cursor:zoom-in}.pst-box.has:hover img{transform:scale(1.03)}
+.pst-box.has{cursor:zoom-in}
+.pst-box.land{aspect-ratio:1.414/1;background:#fff}.pst-box.land img{object-fit:contain}.pst-box.has:hover img{transform:scale(1.03)}
 .pst figcaption{display:none;font-size:13px;color:var(--muted);margin-top:10px}.pst:has(.has) figcaption{display:block}
 @media(max-width:1150px){.ed{grid-template-columns:minmax(0,1fr) 210px}}
 @media(max-width:860px){.edlow{grid-template-columns:1fr}}
@@ -1053,6 +1054,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <li><a href="icons/icon-512.png" download="OboaFest-icon-512.png">App icon <small>PNG 512 px</small></a></li>
    <li><a href="img/posters/2026.jpg" download="OboaFest-2026-poster.jpg">Poster 2026 <small>JPG</small></a></li>
    <li><a href="img/posters/2025.jpg" download="OboaFest-2025-poster.jpg">Poster 2025 <small>JPG</small></a></li>
+   <li><a href="img/posters/2018.jpg" download="OboaFest-2018-poster.jpg">Poster 2018 <small>JPG</small></a></li>
   </ul>
 
   <h2 class="pkh">Photos</h2>
@@ -1976,7 +1978,7 @@ function showEd(i,focus,scroll){
  if(e.partners)rows.push([L.partners,pick(e,"partners")]);
  const text=pick(e,"text"),conf=pick(e,"confirm");
  $("#edition").innerHTML=`<div class="ed">
-  <figure class="pst"><a class="pst-box" href="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" target="_blank" rel="noopener"><div class="pst-ph" aria-hidden="true"><small>Oboa Fest</small><b>${esc(e.n)}</b><small>${esc(pick(e,"dates"))}</small></div><img src="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" alt="${esc(L.posterAlt(e.n))}" loading="lazy" onload="this.parentNode.href=this.getAttribute('src');this.parentNode.classList.add('has')" onerror="this.parentNode.removeAttribute('href');this.remove()"></a><figcaption>${esc(L.poster)}</figcaption></figure>
+  <figure class="pst"><a class="pst-box" href="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" target="_blank" rel="noopener"><div class="pst-ph" aria-hidden="true"><small>Oboa Fest</small><b>${esc(e.n)}</b><small>${esc(pick(e,"dates"))}</small></div><img src="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" alt="${esc(L.posterAlt(e.n))}" loading="lazy" onload="this.parentNode.href=this.getAttribute('src');this.parentNode.classList.add('has');if(this.naturalWidth>this.naturalHeight)this.parentNode.classList.add('land')" onerror="this.parentNode.removeAttribute('href');this.remove()"></a><figcaption>${esc(L.poster)}</figcaption></figure>
   <div><div class="num">${esc(e.n)}<i>${esc(e.year)}</i></div>
    <h3>${esc(pick(e,"title"))}</h3>${text?`<p class="muted">${esc(text)}</p>`:""}
    <dl class="dl">${rows.map(r=>{const m=r[0]===L.mentor&&edMentors(e);return `<div${m?' class="dlm"':""}><dt>${esc(r[0])}</dt><dd>${m||esc(r[1])}</dd></div>`}).join("")}</dl>
