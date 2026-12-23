@@ -4,6 +4,9 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
 session_start();
 header('X-Robots-Tag: noindex');
+// One-time cleanup: older mailer versions wrote the encoded SMTP login into the log.
+$__lf = __DIR__ . '/data/error.log';
+if (is_file($__lf)) { $__t = file_get_contents($__lf); $__c = preg_replace('/smtp: [A-Za-z0-9+\/]{6,}={0,2} (\d{3})/', 'smtp: AUTH $1', $__t); if ($__c !== $__t) file_put_contents($__lf, $__c, LOCK_EX); }
 function h($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function pw_ok($p){ if (ADMIN_HASH) return password_verify($p, ADMIN_HASH); return ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, $p); }
 if (!ADMIN_HASH && ADMIN_PASSWORD === '') { http_response_code(503); exit('Set ADMIN_PASSWORD or ADMIN_HASH in forms/config.php first.'); }
@@ -64,12 +67,13 @@ button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:999p
   'lozinka upisana' => ADMIN_PASSWORD !== '' || ADMIN_HASH !== '',
 ]; ?>
 <p class="chk"><?php foreach ($chk as $k => $v) echo '<span class="' . ($v ? 'ok' : 'no') . '">' . ($v ? '✓ ' : '✗ ') . h($k) . '</span> '; ?></p>
-<?php if (is_file($d . '/error.log')) { $log = array_slice(file($d . '/error.log'), -5); echo '<pre class="elog">' . h(implode('', $log)) . '</pre>'; } ?>
+<?php if (is_file($d . '/error.log')) echo '<p class="chk">Ima zapisa u forms/data/error.log — vidljivi su posle prijave.</p>'; ?>
 <?php else:
   $apps = db()->query('SELECT * FROM applications ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $counts = array_count_values(array_column($apps, 'status')); ?>
 <div class="w">
+ <?php $lf = __DIR__ . '/data/error.log'; if (is_file($lf)) { $log = array_slice(file($lf), -8); echo '<details class="elog"><summary>Poslednje greške (forms/data/error.log)</summary><pre>' . h(implode('', $log)) . '</pre></details>'; } ?>
  <div class="top"><h1>Prijave za masterklas</h1><span><a href="?csv=applications">CSV</a> · <a href="?logout">Odjava</a></span></div>
  <p class="cnt">Ukupno <?= count($apps) ?><?php foreach (STATUSES as $k => $l) if (!empty($counts[$k])) echo ' · ' . h($l['sr']) . ': ' . $counts[$k]; ?></p>
  <table><tr><th>Kod</th><th>Ime i imejl</th><th>Podaci</th><th>Status i napomena (vidi je polaznik)</th></tr>

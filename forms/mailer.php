@@ -24,8 +24,9 @@ function smtp_send(string $to, string $subj, string $body, string $hdr): bool {
   if (!$s) throw new RuntimeException("connect $host: $err");
   stream_set_timeout($s, 15);
   $read = function () use ($s) { $r = ''; while (($l = fgets($s, 515)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
-  $cmd  = function ($c, $ok) use ($s, $read) { if ($c !== null) fwrite($s, $c . "\r\n"); $r = $read();
-    if (!in_array((int) substr($r, 0, 3), (array) $ok, true)) throw new RuntimeException(trim(($c ? explode(' ', $c)[0] . ' ' : '') . $r)); return $r; };
+  $cmd  = function ($c, $ok, $label = null) use ($s, $read) { if ($c !== null) fwrite($s, $c . "\r\n"); $r = $read();
+    // Never put the command itself in an error for login steps: it carries the user name / password.
+    if (!in_array((int) substr($r, 0, 3), (array) $ok, true)) throw new RuntimeException(trim(($label ?? ($c ? explode(' ', $c)[0] : '')) . ' ' . $r)); return $r; };
   $me = $_SERVER['SERVER_NAME'] ?? 'localhost';
   $cmd(null, 220);
   $cmd("EHLO $me", 250);
@@ -35,14 +36,14 @@ function smtp_send(string $to, string $subj, string $body, string $hdr): bool {
     $cmd("EHLO $me", 250);
   }
   $cmd('AUTH LOGIN', 334);
-  $cmd(base64_encode(SMTP_USER), 334);
-  $cmd(base64_encode(SMTP_PASS), 235);
+  $cmd(base64_encode(SMTP_USER), 334, 'AUTH user');
+  $cmd(base64_encode(SMTP_PASS), 235, 'AUTH password');
   $cmd("MAIL FROM:<$FROM>", 250);
   $cmd("RCPT TO:<$to>", [250, 251]);
   $cmd('DATA', 354);
   $msg = "To: <$to>\r\nSubject: $subj\r\nDate: " . date('r') . "\r\n$hdr\r\n\r\n"
        . preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $body));
-  $cmd($msg . "\r\n.", 250);
+  $cmd($msg . "\r\n.", 250, 'DATA end');
   $cmd('QUIT', 221);
   fclose($s);
   return true;
