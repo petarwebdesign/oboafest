@@ -2135,7 +2135,7 @@ function sendToTim(o,code){if(!TIM_APPLY_URL)return;
 }
 async function sendForm(kind,fields){
  if(!FORM_ENDPOINT)return false;
- const fd=new FormData();fd.append("form",kind);fd.append("_subject","Oboa Fest — "+kind);for(const [k,v] of Object.entries(fields))fd.append(k,v);
+ const fd=new FormData();fd.append("form",kind);fd.append("lang",lang);fd.append("_subject","Oboa Fest — "+kind);for(const [k,v] of Object.entries(fields))fd.append(k,v);
  try{const r=await fetch(FORM_ENDPOINT,{method:"POST",body:fd,headers:{Accept:"application/json"}});if(!r.ok)return false;try{return await r.json()}catch(e){return {ok:true}}}catch(e){return false}
 }
 $("#nlForm").addEventListener("submit",async e=>{

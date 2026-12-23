@@ -4,6 +4,7 @@
 require __DIR__ . '/config.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/mailer.php';
+require __DIR__ . '/email_tpl.php';
 
 header('Content-Type: application/json; charset=utf-8');
 function flog($m){ @file_put_contents(__DIR__ . '/data/error.log', date('c') . ' ' . $m . "\n", FILE_APPEND | LOCK_EX); }
@@ -62,29 +63,64 @@ if ($code && $form === 'masterclass') {
   }
 }
 
-$lines = [];
-if ($code) $lines[] = 'Code: ' . $code;
-foreach ($fields as $k => $v) $lines[] = ucfirst(str_replace('_',' ',$k)) . ': ' . $v;
-$subject = 'Oboa Fest — ' . $form . ' — ' . preg_replace('/[\r\n]+/', ' ', $name);
-$ok = send_mail($TO[$form], $subject, implode("\n", $lines), $email);
+$elang = (($_POST['lang'] ?? 'sr') === 'sr') ? 'sr' : 'en';
+$LABELS = ['name' => 'Ime i prezime', 'email' => 'Imejl', 'phone' => 'Telefon', 'country' => 'Zemlja / grad', 'dob' => 'Datum rođenja',
+  'level' => 'Nivo', 'role' => 'Učešće', 'school' => 'Škola / fakultet', 'teacher' => 'Profesor', 'repertoire' => 'Repertoar',
+  'message' => 'Poruka', 'topic' => 'Tema', 'subject' => 'Naslov', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
+$FORMNAME = ['masterclass' => 'Nova prijava za masterklas', 'contact' => 'Nova poruka sa sajta', 'newsletter' => 'Nova prijava na novosti', 'volunteer' => 'Novi volonter'];
+$skip = ['lang', 'consent', '_subject', 'website', 'form'];
 
-// Confirmation to the applicant, with the code for checking the status.
+// 1) Notification to the team
+$lines = []; $rows = [];
+if ($code) { $lines[] = 'Kod: ' . $code; $rows['Kod'] = $code; }
+foreach ($fields as $k => $v) {
+  if (in_array($k, $skip, true) || $v === '') continue;
+  $lab = $LABELS[$k] ?? ucfirst(str_replace('_', ' ', $k));
+  $lines[] = $lab . ': ' . $v; $rows[$lab] = $v;
+}
+$subject = 'Oboa Fest — ' . ($FORMNAME[$form] ?? $form) . ' — ' . preg_replace('/[\r\n]+/', ' ', $name);
+$adminUrl = SITE_URL . 'forms/admin.php';
+$nhtml = email_layout(($FORMNAME[$form] ?? $form) . ': ' . $name,
+  email_h1($FORMNAME[$form] ?? 'Nova poruka')
+  . email_p('Stiglo je preko sajta ' . e_h(date('d.m.Y. \u H:i')) . '. Odgovori direktno na ovaj mejl da pišeš pošiljaocu.', true)
+  . email_rows($rows)
+  . ($code ? email_button($adminUrl, 'Otvori u adminu') : ''), 'sr');
+$ok = send_mail($TO[$form], $subject, implode("\n", $lines), $email, $nhtml);
+
+// 2) Confirmation to the applicant, with the code for checking the status
 if ($code) {
   $first = trim(explode(' ', $name)[0]);
-  $msg = "Zdravo $first,\n\n"
-       . "hvala na prijavi za masterklas Oboa Fest 10 (Beograd, 28. jun – 1. jul 2027).\n"
-       . "Tvoja prijava je primljena. Kod prijave: $code\n\n"
-       . "Status prijave možeš da proveriš na strani Masterklas, unosom ovog koda i imejla:\n" . SITE_URL . "?status=" . $code . "#masterclass\n\n"
-       . "Za sva pitanja odgovori na ovaj mejl ili piši na " . $TO['masterclass'] . ".\n\n"
-       . "Pozdrav,\nOboa Fest tim\n\n"
-       . "---\n\n"
-       . "Hello $first,\n\n"
-       . "thank you for applying to the Oboa Fest 10 masterclass (Belgrade, 28 June – 1 July 2027).\n"
-       . "Your application has been received. Application code: $code\n\n"
-       . "You can check its status on the Masterclass page with this code and your email:\n" . SITE_URL . "?status=" . $code . "#masterclass\n\n"
-       . "Questions? Reply to this email or write to " . $TO['masterclass'] . ".\n\n"
-       . "Best regards,\nThe Oboa Fest team\n";
-  $cok = send_mail($email, 'Oboa Fest — ' . $code, $msg, $TO['masterclass']);
+  $statusUrl = SITE_URL . '?status=' . $code . '#masterclass';
+  if ($elang === 'sr') {
+    $subj2 = 'Prijava za masterklas je primljena — ' . $code;
+    $txt = "Zdravo $first,\n\nhvala na prijavi za masterklas Oboa Fest 10 (Beograd, 28. jun – 1. jul 2027).\n"
+         . "Tvoja prijava je primljena. Kod prijave: $code\n\nStatus prijave proveravaš ovde (kod je već upisan):\n$statusUrl\n\n"
+         . "Za sva pitanja odgovori na ovaj mejl.\n\nPozdrav,\nOboa Fest tim\n";
+    $html = email_layout("Kod prijave: $code — sačuvaj ga za proveru statusa.",
+      email_h1('Prijava je primljena')
+      . email_p('Zdravo ' . e_h($first) . ',')
+      . email_p('hvala na prijavi za <b>masterklas Oboa Fest 10</b>, Beograd, 28. jun – 1. jul 2027. Javićemo ti se čim izaberemo polaznike.')
+      . email_code('Kod prijave', $code)
+      . email_p('Sa ovim kodom i svojim imejlom proveravaš status prijave na sajtu.')
+      . email_button($statusUrl, 'Proveri status prijave')
+      . email_p('Imaš pitanje? Samo odgovori na ovaj mejl.', true)
+      . email_p('Pozdrav,<br><b>Oboa Fest tim</b>'), 'sr');
+  } else {
+    $subj2 = 'Your masterclass application has been received — ' . $code;
+    $txt = "Hello $first,\n\nthank you for applying to the Oboa Fest 10 masterclass (Belgrade, 28 June – 1 July 2027).\n"
+         . "Your application has been received. Application code: $code\n\nCheck your status here (the code is already filled in):\n$statusUrl\n\n"
+         . "Questions? Just reply to this email.\n\nBest regards,\nThe Oboa Fest team\n";
+    $html = email_layout("Application code: $code — keep it to check your status.",
+      email_h1('Application received')
+      . email_p('Hello ' . e_h($first) . ',')
+      . email_p('thank you for applying to the <b>Oboa Fest 10 masterclass</b>, Belgrade, 28 June – 1 July 2027. We will be in touch as soon as participants are selected.')
+      . email_code('Application code', $code)
+      . email_p('Use this code and your email to check the status of your application on the website.')
+      . email_button($statusUrl, 'Check application status')
+      . email_p('Any questions? Just reply to this email.', true)
+      . email_p('Best regards,<br><b>The Oboa Fest team</b>'), 'en');
+  }
+  $cok = send_mail($email, $subj2, $txt, $TO['masterclass'], $html);
   flog(($cok ? 'confirmation sent' : 'confirmation NOT sent') . ' to applicant (code ' . $code . ')');
 }
 if ($ok && $form === 'newsletter') {

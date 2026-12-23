@@ -2,11 +2,20 @@
 /* Sends email with PHP mail() when the host allows it, otherwise through SMTP
    (settings SMTP_* in config.php). Returns true/false, never throws. */
 
-function send_mail(string $to, string $subject, string $body, string $replyTo = ''): bool {
+function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $html = ''): bool {
   global $FROM;
   $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-  $hdr  = "From: Oboa Fest <$FROM>\r\n" . ($replyTo ? "Reply-To: $replyTo\r\n" : '')
-        . "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+  $hdr  = "From: Oboa Fest <$FROM>\r\n" . ($replyTo ? "Reply-To: $replyTo\r\n" : '') . "MIME-Version: 1.0\r\n";
+  if ($html !== '') {
+    // Plain text + HTML in one message; mail apps show the HTML, others the text.
+    $b = 'of-' . bin2hex(random_bytes(8));
+    $hdr .= "Content-Type: multipart/alternative; boundary=\"$b\"";
+    $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
+          . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html))
+          . "--$b--\r\n";
+  } else {
+    $hdr .= "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+  }
   if (defined('SMTP_HOST') && SMTP_HOST !== '') {
     try { return smtp_send($to, $subj, $body, $hdr); } catch (Throwable $e) { if (function_exists('flog')) flog('smtp: ' . $e->getMessage()); return false; }
   }
