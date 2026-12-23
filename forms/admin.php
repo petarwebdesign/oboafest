@@ -80,6 +80,22 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     else { setting_set('admin_hash', password_hash($n1, PASSWORD_DEFAULT)); $_SESSION['flash'] = 'Lozinka je promenjena. Od sada važi nova lozinka.'; }
     header('Location: admin.php?tab=settings'); exit;
   }
+  if (isset($_POST['addsubs'])) {
+    // Paste from Excel, Gmail or a list: any text; every valid address in it is added.
+    preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', (string)$_POST['addsubs'], $m);
+    $l = ($_POST['l'] ?? 'sr') === 'en' ? 'en' : 'sr'; $new = 0; $back = 0; $old = 0;
+    $get = db()->prepare('SELECT unsub FROM subscribers WHERE email=?');
+    $ins = db()->prepare('INSERT INTO subscribers(email,lang,created,token,unsub) VALUES(?,?,?,?,"")');
+    foreach (array_unique(array_map('strtolower', $m[0])) as $e) {
+      if (!filter_var($e, FILTER_VALIDATE_EMAIL)) continue;
+      $get->execute([$e]); $u = $get->fetchColumn();
+      if ($u === false) { $ins->execute([$e, $l, date('c'), bin2hex(random_bytes(16))]); $new++; }
+      elseif ($u !== '') $back++;      // unsubscribed earlier: not added again
+      else $old++;
+    }
+    $_SESSION['flash'] = "Dodato $new novih adresa ($l)." . ($old ? " Već na listi: $old." : '') . ($back ? " Nije dodato $back — te adrese su se ranije odjavile." : '');
+    header('Location: admin.php?tab=news'); exit;
+  }
   if (isset($_POST['news'], $_POST['c']) && isset(news_defaults()[$_POST['c']])) {
     $c = $_POST['c']; $l = ($_POST['l'] ?? 'sr') === 'en' ? 'en' : 'sr';
     require_once __DIR__ . '/mailer.php';
@@ -407,6 +423,11 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
    <button<?= $active ? '' : ' disabled' ?>>Pošalji svima (<?= count($active) ?>)</button></form>
  </div>
  <?php endforeach; ?>
+ <div class="card set news"><h2>Dodaj adrese</h2>
+  <p class="mut" style="margin:0 0 10px">Nalepi adrese u bilo kom obliku — kolona iz Excela, spisak iz Gmaila („Ime &lt;adresa&gt;“), odvojene zarezom ili u redovima. Dodaj samo ljude koji su pristali da dobijaju vesti festivala (npr. raniji polaznici, saradnici). Ko se odjavio, ne dodaje se ponovo.</p>
+  <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+   <textarea name="addsubs" rows="5" required placeholder="ana@primer.com&#10;Marko Marković &lt;marko@primer.rs&gt;"></textarea>
+   <div class="row"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button>Dodaj na listu</button></div></form></div>
  <div class="head" style="margin-top:28px"><h2 style="margin:0">Prijavljeni</h2></div>
  <?php if (!$subs): ?><div class="card empty">Još niko nije prijavljen.</div><?php else: ?>
  <table><tr><th>Imejl</th><th>Jezik</th><th>Prijavljen</th><th></th></tr>
