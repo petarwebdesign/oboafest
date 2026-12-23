@@ -55,7 +55,7 @@ if ($code) {
 if ($ok && $form === 'newsletter') {
   @file_put_contents(__DIR__ . '/data/newsletter.csv', date('c') . ',' . $email . "\n", FILE_APPEND | LOCK_EX);
 }
-if (!$ok) flog('email not sent for form ' . $form);
+flog(($ok ? 'email sent' : 'email not sent') . ' for form ' . $form . ($code ? ' (code ' . $code . ')' : ''));
 $good = $ok || ($code !== null) || ($form === 'volunteer' && $stored);
 http_response_code($good ? 200 : 500);
 echo json_encode(['ok' => $good, 'code' => $code]);
