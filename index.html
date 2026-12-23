@@ -2116,6 +2116,17 @@ function icsFile(){
  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Oboa Fest//EN",...ev.flatMap(([id,a,b,t])=>["BEGIN:VEVENT","UID:"+id+"-2027@oboafest.com","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+a,"DTEND;VALUE=DATE:"+b,"SUMMARY:"+t,"LOCATION:Sala Beogradske filharmonije\\, Studentski trg 11\\, Beograd","URL:https://oboafest.com","END:VEVENT"]),"END:VCALENDAR"].join("\r\n");
 }
 $("#icsBtn")?.addEventListener("click",()=>{const b=new Blob([icsFile()],{type:"text/calendar"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="oboafest-2027.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+/* Copy each masterclass application into the team app (tim.oboafest.com → Ljudi → Polaznici, marked NOVO).
+   Sent from the visitor's browser, so the team app's per-IP limits apply per applicant.
+   The team app must list this site in apply_origins and have applications opened. */
+const TIM_APPLY_URL="https://tim.oboafest.com/apply.php";
+const MC_T0=Date.now();
+function sendToTim(o,code){if(!TIM_APPLY_URL)return;
+ let age="";if(o.dob){const b=new Date(o.dob),n=new Date();if(!isNaN(b)){age=n.getFullYear()-b.getFullYear()-((n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))?1:0)}}
+ const extra=[code?"Kod sa sajta: "+code:"",o.role?"Učešće: "+o.role:"",o.level?"Nivo: "+o.level:"",o.school?"Škola: "+o.school:"",o.teacher?"Profesor: "+o.teacher:"",o.dob?"Datum rođenja: "+o.dob:"",o.message||""].filter(Boolean).join("\n");
+ const body={name:o.name||"",email:o.email||"",phone:o.phone||"",instrument:"oboa",repertoire:o.repertoire||"",age:age===""?"":String(age),country:o.country||"",message:extra,consent:"1",ts:MC_T0,website:""};
+ try{fetch(TIM_APPLY_URL,{method:"POST",mode:"cors",keepalive:true,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}
+}
 async function sendForm(kind,fields){
  if(!FORM_ENDPOINT)return false;
  const fd=new FormData();fd.append("form",kind);fd.append("_subject","Oboa Fest — "+kind);for(const [k,v] of Object.entries(fields))fd.append(k,v);
@@ -2192,7 +2203,7 @@ function check(form,errEl){
 }
 mcF.addEventListener("submit",async e=>{
  e.preventDefault(); if(!check(mcF,$("#mcErr")))return;
- if(FORM_ENDPOINT){const o={};new FormData(mcF).forEach((v,k)=>o[k]=v);const res=await sendForm("masterclass",o);if(res){store.del(MC);mcF.reset();mcMode();if(res.code){$("#mcCode").textContent=res.code;$("#mcSent").hidden=false;$("#mcSent").focus();$("#stCode").value=res.code;$("#stEmail").value=o.email||""}else toast(xt().sent);return}toast(xt().sendFail)}
+ if(FORM_ENDPOINT){const o={};new FormData(mcF).forEach((v,k)=>o[k]=v);const res=await sendForm("masterclass",o);if(res){sendToTim(o,res.code);store.del(MC);mcF.reset();mcMode();if(res.code){$("#mcCode").textContent=res.code;$("#mcSent").hidden=false;$("#mcSent").focus();$("#stCode").value=res.code;$("#stEmail").value=o.email||""}else toast(xt().sent);return}toast(xt().sendFail)}
  const d=new FormData(mcF), M=u().mcL, lvl=mcF.elements.level, lvlText=lvl.options[lvl.selectedIndex].text;
  const val=k=>k==="level"?lvlText:k==="role"?(u().roles[d.get(k)]||d.get(k)):d.get(k);
  const lines=Object.keys(M).filter(k=>d.get(k)).map(k=>M[k]+": "+val(k));
