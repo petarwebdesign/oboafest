@@ -1,6 +1,6 @@
 /* Oboa Fest service worker — offline app shell. Bump VERSION on each deploy. */
-const VERSION = "oboafest-v130";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./img/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./img/hero.avif", "./img/story.avif", "./img/path-masterclass.avif", "./img/path-concerts.avif", "./img/path-workshops.webp", "./img/posters/2026.jpg", "./fonts/dm-sans-latin.woff2", "./fonts/dm-sans-latin-ext.woff2"];
+const VERSION = "oboafest-v131";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./img/logo.png", "./icons/icon-192.png", "./icons/icon-512.png", "./img/hero.avif", "./img/story.avif", "./img/path-masterclass.avif", "./img/path-concerts.avif", "./img/path-workshops.avif", "./img/posters/2026.jpg", "./fonts/dm-sans-latin.woff2", "./fonts/dm-sans-latin-ext.woff2"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
