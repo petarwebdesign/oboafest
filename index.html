@@ -1046,14 +1046,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <li><a href="img/logo.png" download="OboaFest-logo.png">Logo, black <small>PNG</small></a></li>
    <li><a href="icons/icon.svg" download="OboaFest-icon.svg">App icon <small>SVG</small></a></li>
    <li><a href="icons/icon-512.png" download="OboaFest-icon-512.png">App icon <small>PNG 512 px</small></a></li>
-   <li><a href="img/posters/2026.jpg" download="OboaFest-2026-poster.jpg">Poster 2026 <small>JPG</small></a></li>
-   <li><a href="img/posters/2025.jpg" download="OboaFest-2025-poster.jpg">Poster 2025 <small>JPG</small></a></li>
-   <li><a href="img/posters/2023.jpg" download="OboaFest-2023-poster.jpg">Poster 2023 <small>JPG</small></a></li>
-   <li><a href="img/posters/2022.jpg" download="OboaFest-2022-poster.jpg">Poster 2022 <small>JPG</small></a></li>
-   <li><a href="img/posters/2021.jpg" download="OboaFest-2021-poster.jpg">Poster 2021 <small>JPG</small></a></li>
-   <li><a href="img/posters/2020.jpg" download="OboaFest-2020-poster.jpg">Poster 2020 <small>JPG</small></a></li>
-   <li><a href="img/posters/2019.jpg" download="OboaFest-2019-poster.jpg">Poster 2019 <small>JPG</small></a></li>
-   <li><a href="img/posters/2018.jpg" download="OboaFest-2018-poster.jpg">Poster 2018 <small>JPG</small></a></li>
+   <li><a href="img/posters/2026.jpg?v=2" download="OboaFest-2026-poster.jpg">Poster 2026 <small>JPG</small></a></li>
+   <li><a href="img/posters/2025.jpg?v=2" download="OboaFest-2025-poster.jpg">Poster 2025 <small>JPG</small></a></li>
+   <li><a href="img/posters/2023.jpg?v=2" download="OboaFest-2023-poster.jpg">Poster 2023 <small>JPG</small></a></li>
+   <li><a href="img/posters/2022.jpg?v=2" download="OboaFest-2022-poster.jpg">Poster 2022 <small>JPG</small></a></li>
+   <li><a href="img/posters/2021.jpg?v=2" download="OboaFest-2021-poster.jpg">Poster 2021 <small>JPG</small></a></li>
+   <li><a href="img/posters/2020.jpg?v=2" download="OboaFest-2020-poster.jpg">Poster 2020 <small>JPG</small></a></li>
+   <li><a href="img/posters/2019.jpg?v=2" download="OboaFest-2019-poster.jpg">Poster 2019 <small>JPG</small></a></li>
+   <li><a href="img/posters/2018.jpg?v=2" download="OboaFest-2018-poster.jpg">Poster 2018 <small>JPG</small></a></li>
   </ul>
 
   <h2 class="pkh">Photos</h2>
@@ -2003,9 +2003,11 @@ function renderLogoMarquee(){const t=$("#lgmTrack");if(!t||t.dataset.done)return
  t.innerHTML=list.map(l=>one(l,0)).join("")+list.map(l=>one(l,1)).join("")}
 /* Round photos of this edition's mentors (from MENTORS by year) */
 /* Mentors with a photo in img/mentors/<slug>.jpg — add the slug here when a photo is added. */
+/* Bump IMGV when a poster or mentor photo is replaced under the same name, so phones fetch the new file. */
+const IMGV="2";
 const MPH=new Set(["tondre","wollenweber","masala","thouand","capezzali"]);
 function edMentors(e){const ms=MENTORS.filter(m=>(m.years||[]).includes(e.year));if(!ms.length)return "";
- return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg" alt="" width="56" height="56" onerror="this.remove()">`:""}</span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
+ return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg?v=${IMGV}" alt="" width="56" height="56" onerror="this.remove()">`:""}</span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
 function showEd(i,focus,scroll){
  edI=i; const e=EDITIONS[i], L=u().ed;
  $$("#years button").forEach((b,j)=>{b.setAttribute("aria-selected",j===i);b.tabIndex=j===i?0:-1});
@@ -2014,7 +2016,7 @@ function showEd(i,focus,scroll){
  if(e.partners)rows.push([L.partners,pick(e,"partners")]);
  const text=pick(e,"text"),conf=pick(e,"confirm");
  $("#edition").innerHTML=`<div class="ed">
-  <figure class="pst"><a class="pst-box" href="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" target="_blank" rel="noopener"><div class="pst-ph" aria-hidden="true"><small>Oboa Fest</small><b>${esc(e.n)}</b><small>${esc(pick(e,"dates"))}</small></div><img src="${esc(e.poster||("img/posters/"+e.year+".jpg"))}" alt="${esc(L.posterAlt(e.n))}" loading="lazy" onload="this.parentNode.href=this.getAttribute('src');this.parentNode.classList.add('has');if(this.naturalWidth>this.naturalHeight)this.parentNode.classList.add('land')" onerror="this.parentNode.removeAttribute('href');this.remove()"></a><figcaption>${esc(L.poster)}</figcaption></figure>
+  <figure class="pst"><a class="pst-box" href="${esc(e.poster||("img/posters/"+e.year+".jpg?v="+IMGV))}" target="_blank" rel="noopener"><div class="pst-ph" aria-hidden="true"><small>Oboa Fest</small><b>${esc(e.n)}</b><small>${esc(pick(e,"dates"))}</small></div><img src="${esc(e.poster||("img/posters/"+e.year+".jpg?v="+IMGV))}" alt="${esc(L.posterAlt(e.n))}" loading="lazy" onload="this.parentNode.href=this.getAttribute('src');this.parentNode.classList.add('has');if(this.naturalWidth>this.naturalHeight)this.parentNode.classList.add('land')" onerror="this.parentNode.removeAttribute('href');this.remove()"></a><figcaption>${esc(L.poster)}</figcaption></figure>
   <div><div class="num">${esc(e.n)}<i>${esc(e.year)}</i></div>
    <h3>${esc(pick(e,"title"))}</h3>${text?`<p class="muted">${esc(text)}</p>`:""}
    <dl class="dl">${rows.map(r=>{const m=r[0]===L.mentor&&edMentors(e);return `<div${m?' class="dlm"':""}><dt>${esc(r[0])}</dt><dd>${m||esc(r[1])}</dd></div>`}).join("")}</dl>
@@ -2031,7 +2033,7 @@ yrs.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-
    type: concert | masterclass | workshop | exhibition. PROGRAM_DRAFT=true shows the "preliminary" note. */
 /* MASTERCLASS 2027 — fill in when the mentor is announced. Empty name = "to be announced". */
 const MC_2027 = {
- mentor:"Philippe Tondre", srName:"Filip Tondr", srWith:"Filipom Tondrom", photo:"img/mentors/tondre.jpg",
+ mentor:"Philippe Tondre", srName:"Filip Tondr", srWith:"Filipom Tondrom", photo:"img/mentors/tondre.jpg?v=2",
  en:{inst:"Principal oboe", orch:"The Philadelphia Orchestra · Chamber Orchestra of Europe",
   bio:"Born in Mulhouse in 1989, he studied with David Walter at the Paris Conservatoire. At eighteen he became principal oboe of the SWR Symphony Orchestra, and later held the same chair in the Budapest Festival Orchestra and the Leipzig Gewandhaus. Since 2020 he has been principal oboe of The Philadelphia Orchestra. He teaches at the Curtis Institute of Music and is a visiting artist at the RNCM and the Royal College of Music."},
  sr:{inst:"Solo oboa", orch:"Filadelfijski orkestar · Kamerni orkestar Evrope",
@@ -2219,7 +2221,7 @@ function initials(n){return n.split(/\s+/).filter(w=>/^[A-ZÀ-Ž]/.test(w)).map(
 function renderMentors(){
  const T=xt();
  $("#mgrid").innerHTML=MENTORS.map((m,i)=>{const nm=lang==="sr"&&m.srName?m.srName:m.name;
-  return `<article class="mcard"><div class="av"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg" alt="" width="400" height="400" decoding="async"${i>3?' loading="lazy"':""} onerror="this.remove()">`:""}</div>
+  return `<article class="mcard"><div class="av"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg?v=${IMGV}" alt="" width="400" height="400" decoding="async"${i>3?' loading="lazy"':""} onerror="this.remove()">`:""}</div>
   <div>${m.role?`<span class="role">${esc(T.reed)}</span>`:""}<h3>${esc(nm)}</h3><p>${esc(lang==="sr"?m.sr:m.en)}</p></div>
   <div class="yrsm">${m.years.map(y=>`<a href="#archive" data-ed-year="${y}">${y}</a>`).join("")}</div></article>`}).join("");
 }
