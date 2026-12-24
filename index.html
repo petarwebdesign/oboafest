@@ -2002,8 +2002,10 @@ function renderLogoMarquee(){const t=$("#lgmTrack");if(!t||t.dataset.done)return
   return `<li${dup?' aria-hidden="true"':""}>${l.url?`<a href="${esc(l.url)}" target="_blank" rel="noopener"${dup?' tabindex="-1"':""}>${img}</a>`:`<span>${img}</span>`}</li>`};
  t.innerHTML=list.map(l=>one(l,0)).join("")+list.map(l=>one(l,1)).join("")}
 /* Round photos of this edition's mentors (from MENTORS by year) */
+/* Mentors with a photo in img/mentors/<slug>.jpg — add the slug here when a photo is added. */
+const MPH=new Set(["tondre","wollenweber","masala","thouand","capezzali"]);
 function edMentors(e){const ms=MENTORS.filter(m=>(m.years||[]).includes(e.year));if(!ms.length)return "";
- return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span><img src="img/mentors/${esc(m.slug)}.jpg" alt="" width="56" height="56" loading="lazy" onerror="this.remove()"></span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
+ return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg" alt="" width="56" height="56" onerror="this.remove()">`:""}</span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
 function showEd(i,focus,scroll){
  edI=i; const e=EDITIONS[i], L=u().ed;
  $$("#years button").forEach((b,j)=>{b.setAttribute("aria-selected",j===i);b.tabIndex=j===i?0:-1});
@@ -2216,8 +2218,8 @@ const xt=()=>XT[lang]||XT.en;
 function initials(n){return n.split(/\s+/).filter(w=>/^[A-ZÀ-Ž]/.test(w)).map(w=>w[0]).slice(0,2).join("")}
 function renderMentors(){
  const T=xt();
- $("#mgrid").innerHTML=MENTORS.map(m=>{const nm=lang==="sr"&&m.srName?m.srName:m.name;
-  return `<article class="mcard"><div class="av"><span aria-hidden="true">${esc(initials(m.name))}</span><img src="img/mentors/${esc(m.slug)}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+ $("#mgrid").innerHTML=MENTORS.map((m,i)=>{const nm=lang==="sr"&&m.srName?m.srName:m.name;
+  return `<article class="mcard"><div class="av"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg" alt="" width="400" height="400" decoding="async"${i>3?' loading="lazy"':""} onerror="this.remove()">`:""}</div>
   <div>${m.role?`<span class="role">${esc(T.reed)}</span>`:""}<h3>${esc(nm)}</h3><p>${esc(lang==="sr"?m.sr:m.en)}</p></div>
   <div class="yrsm">${m.years.map(y=>`<a href="#archive" data-ed-year="${y}">${y}</a>`).join("")}</div></article>`}).join("");
 }
