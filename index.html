@@ -1049,6 +1049,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <li><a href="img/posters/2026.jpg" download="OboaFest-2026-poster.jpg">Poster 2026 <small>JPG</small></a></li>
    <li><a href="img/posters/2025.jpg" download="OboaFest-2025-poster.jpg">Poster 2025 <small>JPG</small></a></li>
    <li><a href="img/posters/2021.jpg" download="OboaFest-2021-poster.jpg">Poster 2021 <small>JPG</small></a></li>
+   <li><a href="img/posters/2019.jpg" download="OboaFest-2019-poster.jpg">Poster 2019 <small>JPG</small></a></li>
    <li><a href="img/posters/2018.jpg" download="OboaFest-2018-poster.jpg">Poster 2018 <small>JPG</small></a></li>
   </ul>
 
@@ -1551,19 +1552,18 @@ const UI = {
 const BF_SR="Sala Beogradske filharmonije";
 const EDITIONS = [
  {n:"I", year:2018, dates:"27–30 June 2018", venue:"Belgrade", title:"The first Oboa Fest",
-  mentor:"Lajos Lencsés and Gábor Dienes (Hungary), Francesco Di Rosa (Italy)",
-  text:"Founded by Sanja Romić, Ivana Dakić and Petar Vucelić to bring leading oboists, teachers and instrument makers to Serbia.",
-  items:["Masterclasses with international oboe soloists","Instrument exhibitions and reed-making workshops","“Play with Ease” lectures on musicians’ health and stage preparation"],
+  mentor:"Lajos Lencsés", text:"Founded by Sanja Romić, Ivana Dakić and Petar Vucelić to bring leading oboists, teachers and instrument makers to Serbia.",
+  items:["Masterclass with prof. Lajos Lencsés","Marigaux (Paris) instrument presentation","Hangszer Klinika: instrument repairs"],
   partners:"Collegium Hungaricum Belgrade, Italian Cultural Institute Belgrade",
-  sr:{dates:"27–30. jun 2018",venue:"Beograd",title:"Prvi Oboa Fest",mentor:"Lajoš Lenčeš i Gabor Dieneš (Mađarska), Frančesko di Roza (Italija)",
+  sr:{dates:"27–30. jun 2018",venue:"Beograd",title:"Prvi Oboa Fest",mentor:"Lajoš Lenčeš",
    text:"Osnovali su ga Sanja Romić, Ivana Dakić i Petar Vucelić da bi u Srbiju doveli vrhunske oboiste, profesore i proizvođače instrumenata.",
-   items:["Masterklasovi sa međunarodnim solistima na oboi","Izložbe instrumenata i radionice pravljenja piskova","Predavanja „Svirati sa lakoćom“ o zdravlju muzičara i pripremi za nastup"],
+   items:["Masterklas prof. Lajoša Lenčeša","Promocija instrumenata Marigaux (Pariz)","Hangszer Klinika: popravka instrumenata"],
    partners:"Collegium Hungaricum Beograd, Italijanski institut za kulturu Beograd"}},
- {n:"II", year:2019, dates:"17–22 June 2019", venue:"Belgrade, music school “Vladimir Đorđević”", title:"Second edition",
-  mentor:"", text:"A week-long masterclass with exhibitions, workshops and concerts.",
-  items:["20 June: Sanja Romić and pianist Marko Bogdanović, Miloš Raičković’s Three Romances","Instrument exhibition and reed-making workshops"], confirm:"Guest mentor not found in press archives",
-  sr:{dates:"17–22. jun 2019",venue:"Beograd, OMŠ „Vladimir Đorđević“",title:"Drugo izdanje",text:"Nedelju dana masterklasa uz izložbe, radionice i koncerte.",
-   items:["20. jun: Sanja Romić i pijanista Marko Bogdanović, Tri romanse Miloša Raičkovića","Izložba instrumenata i radionice pravljenja piskova"],confirm:"Gostujući mentor nije pronađen u medijskim arhivama"}},
+ {n:"II", year:2019, dates:"17–22 June 2019", venue:"Music school “Isidor Bajić”, Novi Sad", title:"Second edition",
+  mentor:"Francesco Di Rosa (Italy) and Gábor Dienes (Hungary)", text:"A week of masterclasses with exhibitions, workshops and concerts.",
+  items:["Francesco Di Rosa, principal oboe of the Orchestra of the Accademia Nazionale di Santa Cecilia, Rome","Gábor Dienes, professor at the Liszt Academy of Music, Budapest","Sanja Romić: the “Play with Ease” concept","Lorenzo Masala, Reeds ’n Stuff","Howarth (London) instrument exhibition","20 June: Sanja Romić and pianist Marko Bogdanović, Miloš Raičković’s Three Romances"],
+  sr:{dates:"17–22. jun 2019",venue:"Muzička škola „Isidor Bajić“, Novi Sad",title:"Drugo izdanje",mentor:"Frančesko di Roza (Italija) i Gabor Dieneš (Mađarska)",text:"Nedelju dana masterklasa uz izložbe, radionice i koncerte.",
+   items:["Frančesko di Roza, solo oboista orkestra Nacionalne akademije Santa Ćećilija iz Rima","Gabor Dieneš, profesor na Muzičkoj akademiji Franc List iz Budimpešte","Sanja Romić: koncept „Svirati sa lakoćom“","Lorenco Masala, Reeds ’n Stuff","Izložba instrumenata Howarth (London)","20. jun: Sanja Romić i pijanista Marko Bogdanović, Tri romanse Miloša Raičkovića"]}},
  {n:"III", year:2020, dates:"11–20 September 2020", venue:"Novi Sad, cultural station Eđšeg", title:"The pandemic edition",
   mentor:"Serbian oboists", text:"Moved to September and to Novi Sad, with a focus on local artists. Funded through the “Artists. Now!” call of Novi Sad 2021 – European Capital of Culture.",
   items:["11 Sept: oboe and harp concert","19 Sept: interactive concert, Discover Oboe Fest and the French impressionists","20 Sept: “Audition with Ease” workshop for music school students","Scholarships from the lockdown music challenge: Anja Antić, Andrej Jovanović, Marko Marković"],
@@ -1794,16 +1794,16 @@ const FEST_2027 = { start:"2027-06-28", end:"2027-07-01", deadline:"" };
 const MENTORS = [
  {slug:"tondre", name:"Philippe Tondre", srName:"Filip Tondr", years:[2027], en:"Principal oboe · The Philadelphia Orchestra", sr:"Solo oboa · Filadelfijski orkestar"},
  {slug:"wollenweber", name:"Dominik Wollenweber", years:[2026], en:"Oboe & English horn · Berlin Philharmonic", sr:"Oboa i engleski rog · Berlinska filharmonija"},
- {slug:"masala", name:"Lorenzo Masala", years:[2023,2024,2026], role:"reed", en:"Reed making & power training", sr:"Pravljenje piskova i „power training“"},
+ {slug:"masala", name:"Lorenzo Masala", years:[2019,2023,2024,2026], role:"reed", en:"Reed making & power training", sr:"Pravljenje piskova i „power training“"},
  {slug:"thouand", name:"Fabien Thouand", srName:"Fabijen Tuan", years:[2025], en:"France", sr:"Francuska"},
  {slug:"sommerhalder", name:"Simon Sommerhalder", srName:"Simon Zomerhalder", years:[2024], en:"Orchestre de la Suisse Romande", sr:"Orkestar Romanske Švajcarske"},
  {slug:"hartmann", name:"Christoph Hartmann", srName:"Kristof Hartman", years:[2023], en:"Berlin Philharmonic", sr:"Berlinska filharmonija"},
- {slug:"david", name:"Walter David", srName:"Valter David", years:[2019], en:"Guest mentor", sr:"Gostujući mentor"},
+ {slug:"david", name:"Walter David", srName:"Valter David", years:[], en:"Guest mentor", sr:"Gostujući mentor"},
  {slug:"capezzali", name:"Jean-Louis Capezzali", srName:"Žan-Luj Kapecali", years:[2022], en:"France", sr:"Francuska"},
  {slug:"guichard", name:"Jérôme Guichard", srName:"Žerom Gišar", years:[2021], en:"Lyon Conservatoire, France", sr:"Konzervatorijum u Lionu, Francuska"},
- {slug:"di-rosa", name:"Francesco Di Rosa", srName:"Frančesko di Roza", years:[2018], en:"Italy", sr:"Italija"},
+ {slug:"di-rosa", name:"Francesco Di Rosa", srName:"Frančesko di Roza", years:[2019], en:"Italy", sr:"Italija"},
  {slug:"lencses", name:"Lajos Lencsés", srName:"Lajoš Lenčeš", years:[2018], en:"Hungary", sr:"Mađarska"},
- {slug:"dienes", name:"Gábor Dienes", srName:"Gabor Dieneš", years:[2018], en:"Hungary", sr:"Mađarska"}
+ {slug:"dienes", name:"Gábor Dienes", srName:"Gabor Dieneš", years:[2019], en:"Hungary", sr:"Mađarska"}
 ];   // shows empty frames until real photos are added
 const FRIENDS = DONATIONS.donors.map(d=>d[0]).filter(Boolean);
 const PRIZE = [[2022,"Aleksandra Kinđić"],[2023,"Maša Vuković, Majda Bulut"],[2024,"Irina Klakor, Lana Đurić"],[2025,"Melanija Rakić, Ozana Knezović"],[2026,"Maša Vuković"]];
