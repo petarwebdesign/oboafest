@@ -460,11 +460,11 @@ td.time{white-space:nowrap}
 .ph::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:clamp(120px,14vw,200px);aspect-ratio:1;border-radius:50%;
  background:var(--yel);opacity:calc(var(--discOp)*.85);right:calc(50% - 50vw - 70px);top:clamp(10px,2vw,30px)}
 .ph>*{position:relative}
-/* Silver oboe from the 2026 poster, leaning into the Programme header (wide screens only) */
-.ph>.phob{position:absolute;z-index:-1;pointer-events:none;top:0;bottom:0;right:0;width:46%;overflow:hidden;
- -webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
-.phob img{position:absolute;right:clamp(30px,7vw,140px);top:-24px;height:clamp(420px,44vw,600px);width:auto;transform:rotate(16deg);transform-origin:50% 0;
- filter:drop-shadow(0 24px 34px rgb(0 0 0/.35))}
+/* Oboe from the 2026 poster, recoloured to the site palette; stands at the right edge like on the poster (wide screens only) */
+.ph:has(>.phob)::after{display:none}
+.ph>.phob{position:absolute;z-index:-1;pointer-events:none;top:0;bottom:0;right:calc(50% - 50vw);width:min(34vw,520px);overflow:hidden;
+ -webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.phob img{position:absolute;right:-3vw;top:-12%;height:clamp(900px,90vw,1300px);width:auto}
 @media(max-width:1100px){.ph>.phob{display:none}}
 @media(max-width:700px){.ph::after{width:110px;right:-55px;top:-10px}}
 .ph h1{font-size:clamp(42px,6vw,76px)}
@@ -1093,7 +1093,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
 </section>
 
 <section data-page="program">
- <div class="wrap ph"><span class="phob" aria-hidden="true"><img src="img/oboe-silver.webp" alt="" width="520" height="1600" decoding="async"></span><div class="eyebrow">Programme 2027</div><h1>Oboa Fest 10 <span class="red">programme.</span></h1><p>Concerts, masterclass, workshops and exhibitions of the tenth edition. Entry to all concerts is free.</p></div>
+ <div class="wrap ph"><span class="phob" aria-hidden="true"><img src="img/oboe-silver.webp?v=3" alt="" width="520" height="1600" decoding="async"></span><div class="eyebrow">Programme 2027</div><h1>Oboa Fest 10 <span class="red">programme.</span></h1><p>Concerts, masterclass, workshops and exhibitions of the tenth edition. Entry to all concerts is free.</p></div>
  <div class="wrap" style="padding-bottom:clamp(56px,8vw,110px)" id="progPage" data-dyn></div>
 </section>
 
@@ -2010,7 +2010,7 @@ function renderLogoMarquee(){const t=$("#lgmTrack");if(!t||t.dataset.done)return
 /* Round photos of this edition's mentors (from MENTORS by year) */
 /* Mentors with a photo in img/mentors/<slug>.jpg — add the slug here when a photo is added. */
 /* Bump IMGV when a poster or mentor photo is replaced under the same name, so phones fetch the new file. */
-const IMGV="2";
+const IMGV="3";
 const MPH=new Set(["tondre","wollenweber","masala","thouand","capezzali"]);
 function edMentors(e){const ms=MENTORS.filter(m=>(m.years||[]).includes(e.year));if(!ms.length)return "";
  return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg?v=${IMGV}" alt="" width="56" height="56" onerror="this.remove()">`:""}</span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
