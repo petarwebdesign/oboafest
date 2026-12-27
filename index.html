@@ -2027,7 +2027,7 @@ function renderLogoMarquee(){const t=$("#lgmTrack");if(!t||t.dataset.done)return
 /* Mentors with a photo in img/mentors/<slug>.jpg — add the slug here when a photo is added. */
 /* Bump IMGV when a poster or mentor photo is replaced under the same name, so phones fetch the new file. */
 const IMGV="4";
-const MPH=new Set(["tondre","wollenweber","masala","thouand","capezzali"]);
+const MPH=new Set(["tondre","wollenweber","masala","thouand","capezzali","hartmann"]);
 function edMentors(e){const ms=MENTORS.filter(m=>(m.years||[]).includes(e.year));if(!ms.length)return "";
  return `<ul class="edm">${ms.map(m=>`<li><a href="#mentors"><span class="eav"><span aria-hidden="true">${esc(initials(m.name))}</span>${MPH.has(m.slug)?`<img src="img/mentors/${esc(m.slug)}.jpg?v=${IMGV}" alt="" width="56" height="56" onerror="this.remove()">`:""}</span><span class="emt"><b>${esc(lang==="sr"&&m.srName?m.srName:m.name)}</b><small>${esc(lang==="sr"?m.sr:m.en)}</small></span></a></li>`).join("")}</ul>`}
 function showEd(i,focus,scroll){
