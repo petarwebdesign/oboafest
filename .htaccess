@@ -11,6 +11,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^$ page.php [L]
 # Mentor feedback survey: not linked anywhere, opens only with the key from admin
 RewriteRule ^mentor-feedback/?$ forms/survey.php [L,QSA]
+RewriteRule ^mentor-info/?$ forms/arrival.php [L,QSA]
 RewriteRule ^(about|program|archive|award|mentors|gallery|privacy|belgrade|press|presskit|reviews|masterclass|donate|partners|contact)/?$ page.php?p=$1 [L,QSA]
 # Old WordPress addresses go to the home page
 # (not for files such as llms.txt or /.well-known/*: those must return a real 404)

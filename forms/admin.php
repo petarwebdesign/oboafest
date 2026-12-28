@@ -80,6 +80,7 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     else { setting_set('admin_hash', password_hash($n1, PASSWORD_DEFAULT)); $_SESSION['flash'] = 'Lozinka je promenjena. Od sada važi nova lozinka.'; }
     header('Location: admin.php?tab=settings'); exit;
   }
+  if (isset($_POST['newarrival'])) { setting_set('arrival_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za upitnik pre dolaska; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
   if (isset($_POST['newsurvey'])) { setting_set('survey_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za anketu; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
   if (isset($_POST['addsubs'])) {
     // Paste from Excel, Gmail or a list: any text; every valid address in it is added.
@@ -389,7 +390,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  </table><?php endif; ?>
 
 <?php elseif ($tab === 'msgs'):
-  $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti', 'survey' => 'Anketa mentora']; ?>
+  $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti', 'survey' => 'Anketa mentora', 'arrival' => 'Pre dolaska']; ?>
  <div class="head"><h1>Poruke sa sajta</h1><span class="mut">Poslednjih <?= count($msgs) ?><?= $unsent ? ' · mejl timu nije poslat za ' . $unsent : '' ?></span></div>
  <?php if (!$msgs): ?><div class="card empty">Još nema poruka.</div><?php else: ?>
  <table><tr><th>Datum</th><th>Od</th><th>Poruka</th><th class="hide-s">Mejl timu</th></tr>
@@ -504,6 +505,12 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   <p class="mut" style="margin:0 0 10px">Kratak upitnik za gostujuće mentore (engleski, sa prelazom na srpski). Nije u meniju ni na Google-u; otvara se samo preko ovog linka. Odgovori stižu u <a href="?tab=msgs">Poruke</a> i mejlom timu.</p>
   <p style="margin:0 0 12px;word-break:break-all"><a href="<?= h($surl) ?>" target="_blank" rel="noopener"><?= h($surl) ?></a></p>
   <form method="post" onsubmit="return confirm('Napraviti novi link? Stari link prestaje da radi.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button class="ghost" name="newsurvey" value="1">Napravi novi link</button></form>
+ </div>
+ <?php if (setting('arrival_key') === '') setting_set('arrival_key', bin2hex(random_bytes(12))); $aurl = SITE_URL . 'mentor-info/?k=' . setting('arrival_key'); ?>
+ <div class="card set"><h2>Upitnik pre dolaska</h2>
+  <p class="mut" style="margin:0 0 10px">Za mentore pre puta u Beograd: dolazak i odlazak, smeštaj, ishrana i alergije, program resitala, biografija, kontakt za hitan slučaj. Nije u meniju ni na Google-u; otvara se samo preko ovog linka. Odgovori stižu u <a href="?tab=msgs">Poruke</a> i mejlom timu. Mentorima piše da se podaci brišu posle festivala — obriši ih u Porukama kad se festival završi.</p>
+  <p style="margin:0 0 12px;word-break:break-all"><a href="<?= h($aurl) ?>" target="_blank" rel="noopener"><?= h($aurl) ?></a></p>
+  <form method="post" onsubmit="return confirm('Napraviti novi link? Stari link prestaje da radi.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button class="ghost" name="newarrival" value="1">Napravi novi link</button></form>
  </div>
  <div class="card set"><h2>Lozinka</h2>
   <form method="post" class="pw"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
