@@ -212,7 +212,7 @@ footer nav a[aria-current=page],.flegal a[aria-current=page]{color:var(--redTxt)
 .offer em{font-style:normal;color:var(--redTxt)}
 .hero .lead{color:var(--muted);font-size:17px;max-width:46ch;margin:26px 0 34px}
 .ctas{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
-.heroimg{margin:0;justify-self:end;width:min(100%,470px);aspect-ratio:617/911;max-height:640px;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -28px rgb(0 0 0/.45);animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.heroimg{margin:0;justify-self:end;width:min(100%,470px);aspect-ratio:617/911;max-height:640px;border-radius:20px;overflow:hidden;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
 .heroimg img{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 35%}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .hero{position:relative;isolation:isolate}
@@ -248,12 +248,12 @@ html{overflow-x:clip}
 <style>
 .story{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(28px,4vw,48px);align-items:center}
 .photo{position:relative;border-radius:16px;background:linear-gradient(160deg,#2B2B2B,#0E0E0E);aspect-ratio:4/5;overflow:visible}
-.photo img{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;object-fit:cover;object-position:50% 22%;box-shadow:0 30px 60px -28px rgb(0 0 0/.45)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;object-fit:cover;object-position:50% 22%}
 .photo .badge{z-index:1}
 .badge{position:absolute;right:-16px;bottom:-22px;background:var(--yel);color:#0A0A0A;border-radius:12px;padding:16px 22px;text-align:center;box-shadow:0 18px 30px -12px rgb(var(--acc)/.6)}
 .badge b{display:block;font-size:34px;line-height:1;letter-spacing:-.03em}.badge span{font-size:14px;font-weight:500}
 /* Round postage stamp version of the badge */
-.badge.stamp{width:clamp(150px,15vw,200px);aspect-ratio:1;padding:0;border-radius:50%;background:none;box-shadow:none;right:-34px;bottom:-40px;transform:rotate(-10deg);filter:drop-shadow(0 16px 22px rgb(0 0 0/.35));display:grid;place-items:center;align-content:center;font-family:var(--sans)}
+.badge.stamp{width:clamp(150px,15vw,200px);aspect-ratio:1;padding:0;border-radius:50%;background:none;box-shadow:none;right:-34px;bottom:-40px;transform:rotate(-10deg);display:grid;place-items:center;align-content:center;font-family:var(--sans)}
 .badge.stamp svg{position:absolute;inset:0;width:100%;height:100%;font-family:var(--sans)}
 .badge.stamp b{position:relative;font-size:clamp(30px,3vw,40px);font-weight:800;letter-spacing:-.04em}
 .badge.stamp span{position:relative;font-size:10.5px;font-weight:700;line-height:1.15;max-width:9ch;margin-top:3px}
@@ -322,7 +322,7 @@ html{overflow-x:clip}
 .card{text-decoration:none;display:block}
 .card .img{aspect-ratio:4/5;border-radius:4px;background:var(--soft);overflow:hidden;position:relative}
 .card .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.card .canebg{background:radial-gradient(ellipse at 50% 60%,var(--card),var(--soft) 75%)}.card .canebg img{inset:9% 0;height:82%;object-fit:contain;filter:drop-shadow(0 16px 20px rgb(0 0 0/.18))}
+.card .canebg{background:radial-gradient(ellipse at 50% 60%,var(--card),var(--soft) 75%)}.card .canebg img{inset:9% 0;height:82%;object-fit:contain}
 .card:hover .img img{transform:scale(1.04)}
 .card .img svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s}
 .card:hover .img svg{transform:scale(1.04)}
@@ -355,7 +355,7 @@ html{overflow-x:clip}
 .why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,70px);align-items:start}
 .why .stick{position:sticky;top:120px}
 .why .stick p{color:var(--muted);margin:18px 0 18px;max-width:40ch}
-.cane{margin:clamp(24px,3vw,40px) 0 0;max-width:260px}.cane img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 24px rgb(0 0 0/.18))}
+.cane{margin:clamp(24px,3vw,40px) 0 0;max-width:260px}.cane img{display:block;width:100%;height:auto}
 .why:has(.cane)::after{display:none}
 @media(max-width:860px){.cane{max-width:170px;margin-inline:auto}}
 .pills{display:grid;gap:18px;padding:10px 0}
@@ -560,7 +560,7 @@ td.time{white-space:nowrap}
 .edlow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);border-top:1px solid var(--line);padding-top:clamp(24px,3vw,36px)}
 .edlow .edpress,.edlow>div{margin-top:0}.edlow h3{margin-top:0!important}
 .ed .dl{max-width:none}
-.pst-box{display:block;position:relative;aspect-ratio:1/1.414;border-radius:12px;overflow:hidden;background:linear-gradient(155deg,#1E1E1E,#0A0A0A);box-shadow:0 18px 36px -18px rgb(0 0 0/.45)}
+.pst-box{display:block;position:relative;aspect-ratio:1/1.414;border-radius:12px;overflow:hidden;background:linear-gradient(155deg,#1E1E1E,#0A0A0A)}
 .pst-ph{position:absolute;inset:0;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
 .pst-ph b{font-size:64px;letter-spacing:-.05em;line-height:.9}.pst-ph small{font-size:13.5px;opacity:.9}
 .pst-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
@@ -1298,7 +1298,7 @@ a.lg:hover{transform:translateY(-2px);box-shadow:0 12px 26px -14px rgb(0 0 0/.35
 @media(max-width:700px){.pmaker{right:14px;top:14px;transform:rotate(-6deg);width:84px}.pev.t-exhibition .pbody{padding-right:0}}
 .pev.t-workshop{position:relative;overflow:hidden}
 .pcane{position:absolute;right:clamp(24px,4vw,60px);bottom:-62px;width:110px;height:160px;pointer-events:none}
-.pcane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(12deg);transform-origin:50% 60%;filter:drop-shadow(0 10px 14px rgb(0 0 0/.18))}
+.pcane img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(12deg);transform-origin:50% 60%}
 .pev.t-workshop .pbody{padding-right:170px}
 @media(max-width:700px){.pcane{right:6px;bottom:-46px;width:70px;height:116px}.pev.t-workshop .pbody{padding-right:0}.pev.t-workshop .pbody>p{padding-right:66px}}
 .pev h3{font-size:18px;margin:0 0 4px}
@@ -2630,7 +2630,6 @@ route();
 :root[data-mode=dark] .tag.p,:root[data-mode=dark] .ptag.c{background:#3A2A0A;color:#F2C46B}
 :root[data-mode=dark] .ptag.t{background:#142640;color:#8DB7F5}
 :root[data-mode=dark] .mentor,:root[data-mode=dark] .promo.d{border:1px solid #2C2C2C}
-:root[data-mode=dark] .heroimg{box-shadow:0 30px 60px -28px rgb(0 0 0/.9)}
 :root[data-mode=dark] .venue{opacity:.8}
 :root[data-mode=dark] .err{color:#FF8A80}
 :root[data-mode=dark] img{color-scheme:normal}
