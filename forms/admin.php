@@ -63,7 +63,7 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     header('Location: admin.php?tab=settings'); exit;
   }
   if (isset($_POST['del'], $_POST['kind'])) {
-    $tbl = ['apps' => 'applications', 'msgs' => 'messages', 'vols' => 'volunteers', 'subs' => 'subscribers'][$_POST['kind']] ?? '';
+    $tbl = ['apps' => 'applications', 'msgs' => 'messages', 'vols' => 'volunteers', 'subs' => 'subscribers', 'contacts' => 'contacts'][$_POST['kind']] ?? '';
     if ($tbl) {
       make_backup(true);
       db()->prepare("DELETE FROM $tbl WHERE " . ($tbl === 'subscribers' ? 'rowid' : 'id') . "=?")->execute([(int)$_POST['del']]);
@@ -82,6 +82,27 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
   }
   if (isset($_POST['newarrival'])) { setting_set('arrival_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za upitnik pre dolaska; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
   if (isset($_POST['newsurvey'])) { setting_set('survey_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za anketu; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
+  if (isset($_POST['addcontacts'])) {
+    // One line per person: "Name <email>", "Name, email", or just an email. Existing addresses get the new name/group.
+    $grp = trim(mb_substr((string)($_POST['grp'] ?? ''), 0, 60)); $note = trim(mb_substr((string)($_POST['note'] ?? ''), 0, 200));
+    $up = db()->prepare('INSERT INTO contacts(name,email,grp,note,created) VALUES(?,?,?,?,?) ON CONFLICT(email) DO UPDATE SET name=CASE WHEN excluded.name<>"" THEN excluded.name ELSE name END, grp=CASE WHEN excluded.grp<>"" THEN excluded.grp ELSE grp END, note=CASE WHEN excluded.note<>"" THEN excluded.note ELSE note END');
+    $n = 0;
+    foreach (preg_split('/\r?\n|;/', (string)$_POST['addcontacts']) as $line) {
+      if (!preg_match('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $line, $m)) continue;
+      $e = strtolower($m[0]); if (!filter_var($e, FILTER_VALIDATE_EMAIL)) continue;
+      $nm = trim(str_replace([$m[0], '<', '>', '"'], '', $line), " \t,;-:");
+      $up->execute([mb_substr($nm, 0, 80), $e, $grp, $note, date('c')]); $n++;
+    }
+    $_SESSION['flash'] = $n ? "Sačuvano kontakata: $n." : 'Nije pronađena nijedna adresa.';
+    header('Location: admin.php?tab=contacts'); exit;
+  }
+  if (isset($_POST['importapps'])) {
+    $grp = 'Polaznici ' . date('Y'); $n = 0;
+    $ins = db()->prepare('INSERT OR IGNORE INTO contacts(name,email,grp,note,created) VALUES(?,?,?,"",?)');
+    foreach (db()->query("SELECT name, email FROM applications WHERE status IN ('selected','deposit')") as $r) { $ins->execute([$r['name'], strtolower($r['email']), $grp, date('c')]); $n += $ins->rowCount(); }
+    $_SESSION['flash'] = "Dodato iz prijava: $n (grupa „{$grp}“). Već postojeći kontakti nisu menjani.";
+    header('Location: admin.php?tab=contacts'); exit;
+  }
   if (isset($_POST['addsubs'])) {
     // Paste from Excel, Gmail or a list: any text; every valid address in it is added.
     preg_match_all('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', (string)$_POST['addsubs'], $m);
@@ -223,6 +244,7 @@ a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
 .right .card{padding:14px 16px}.right h3{margin:0 0 8px;font-size:14px}
 .right form.srch{display:grid;gap:8px}.right input[type=search]{min-width:0;width:100%}
 .chips,.bnav{display:none}
+.cnf{gap:6px}.cnf a{font-size:13.5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#111;text-decoration:none}.cnf a.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
 .days{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:10px}.days>div{flex:1;height:150px;position:relative;padding:0;border:0;background:none}
@@ -299,9 +321,11 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $msgs = []; try { $msgs = db()->query('SELECT * FROM messages ORDER BY id DESC LIMIT 300')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $counts = array_count_values(array_column($apps, 'status'));
-  $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','news','vols','stats','settings'], true) ? $_GET['tab'] : 'apps';
+  $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','news','contacts','vols','stats','settings'], true) ? $_GET['tab'] : 'apps';
   $subs = []; try { subscribers_import(); $subs = db()->query('SELECT rowid AS rid, * FROM subscribers ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $active = array_values(array_filter($subs, fn($r) => $r['unsub'] === ''));
+  $cons = []; try { $cons = db()->query('SELECT * FROM contacts ORDER BY grp COLLATE NOCASE, name COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+  $grps = array_values(array_unique(array_filter(array_map(fn($c) => (string)$c['grp'], $cons))));
   $dir = __DIR__ . '/data';
   $chk = [
     'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
@@ -336,7 +360,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 ?>
 <div class="app">
 <aside class="side"><div class="brand">Oboa Fest · admin</div>
- <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('news', 'Novosti', count($active)) . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
+ <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('news', 'Novosti', count($active)) . $T('contacts', 'Kontakti', count($cons)) . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
  <?php if ($tab === 'apps') { ?><div><div class="lab">Status</div><div class="flt"><?= $filters ?></div></div><?php } ?>
  <a class="out" href="?logout">Odjava</a>
 </aside>
@@ -354,6 +378,12 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <?php } elseif ($tab === 'news') { ?>
  <div class="card"><h3>Lista</h3><p style="margin:0 0 4px"><b><?= count($active) ?></b> prijavljenih</p><p class="mut" style="margin:0 0 12px;font-size:14px"><?= count($subs) - count($active) ?> odjavljenih · SR <?= count(array_filter($active, fn($r) => $r['lang'] === 'sr')) ?> · EN <?= count(array_filter($active, fn($r) => $r['lang'] !== 'sr')) ?></p><a class="btn2" href="?csv=subscribers">Preuzmi CSV (Excel)</a></div>
  <div class="card"><h3>Kako radi</h3><p class="mut" style="margin:0;font-size:14px">Svako dobija mejl na jeziku na kom se prijavio. Šalje se po 20 adresa odjednom, pa se samo nastavlja dok ne stigne do svih; niko ne dobija isti mejl dvaput. Pre slanja pošalji probu sebi. U svakom mejlu je link za odjavu.</p></div>
+ <?php } elseif ($tab === 'contacts') { ?>
+ <div class="card"><h3>Izabrano: <span id="cnN">0</span></h3>
+  <div style="display:grid;gap:8px"><a class="btn2" id="cnGm" href="#" target="_blank" rel="noopener" style="text-align:center">Otvori u Gmailu</a><a class="btn2" id="cnMail" href="#" style="text-align:center">Otvori u mejl aplikaciji</a><button class="ghost" type="button" id="cnCopy">Kopiraj adrese</button></div>
+  <p class="mut" style="margin:10px 0 0;font-size:13px">Adrese idu u <b>Bcc</b>, pa primaoci ne vide jedni druge. Mejl pišeš i šalješ ti. Za više od ~40 adresa koristi „Kopiraj adrese“ i nalepi ih u Bcc.</p></div>
+ <div class="card"><h3>Iz prijava</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane polaznike kao kontakte.</p>
+  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button class="ghost" name="importapps" value="1">Dodaj polaznike</button></form></div>
  <?php } elseif ($tab === 'stats') { ?>
  <div class="card"><h3>O brojkama</h3><p class="mut" style="margin:0;font-size:14px">Bez kolačića i bez IP adresa. „Posetioci“ su procena: ista osoba na dva uređaja broji se dvaput. Botovi i Lighthouse se ne broje.</p></div>
  <?php } elseif ($tab === 'msgs') { ?>
@@ -438,6 +468,36 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   <td><form class="del" method="post" onsubmit="return confirm('Obrisati adresu sa liste?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="subs"><input type="hidden" name="del" value="<?= (int)$r['rid'] ?>"><input type="hidden" name="back" value="tab=news"><button class="x">Obriši</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
 
+<?php elseif ($tab === 'contacts'): ?>
+ <div class="head"><h1>Kontakti</h1></div>
+ <div class="card set"><h2>Dodaj kontakte</h2>
+  <p class="mut" style="margin:0 0 10px">Jedna osoba u redu: „Ime Prezime &lt;adresa&gt;“, „Ime Prezime, adresa“ ili samo adresa. Može i nalepljena kolona iz Excela ili spisak iz Gmaila.</p>
+  <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+   <textarea name="addcontacts" rows="4" required placeholder="Ana Anić &lt;ana@primer.com&gt;&#10;Marko Marković, marko@primer.rs"></textarea>
+   <div class="row"><input name="grp" list="cnGrps" placeholder="Grupa (npr. Mentori, Mediji, Partneri)" style="flex:1"><input name="note" placeholder="Napomena (nije obavezno)" style="flex:1"><button>Sačuvaj</button></div>
+   <datalist id="cnGrps"><?php foreach ($grps as $g) echo '<option value="' . h($g) . '">'; ?></datalist></form></div>
+ <?php if (!$cons): ?><div class="card empty">Još nema kontakata.</div><?php else: ?>
+ <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g) { $k = count(array_filter($cons, fn($c) => $c['grp'] === $g)); echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; } ?></div>
+ <table id="cnT"><tr><th style="width:34px"><input type="checkbox" id="cnAll" aria-label="Izaberi sve prikazane"></th><th>Ime i imejl</th><th>Grupa</th><th>Napomena</th><th></th></tr>
+ <?php foreach ($cons as $c): ?>
+  <tr data-g="<?= h($c['grp']) ?>"><td><input type="checkbox" class="cn" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
+  <td><form class="del" method="post" onsubmit="return confirm('Obrisati kontakt?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="contacts"><input type="hidden" name="back" value="tab=contacts"><input type="hidden" name="del" value="<?= (int)$c['id'] ?>"><button class="x" aria-label="Obriši">×</button></form></td></tr>
+ <?php endforeach; ?></table><?php endif; ?>
+ <script>
+ (()=>{const T=document.getElementById("cnT");if(!T)return;let g="";
+  const rows=()=>[...T.querySelectorAll("tr[data-g]")],vis=()=>rows().filter(r=>!r.hidden),sel=()=>[...T.querySelectorAll(".cn:checked")];
+  const upd=()=>{const s=sel(),em=s.map(i=>i.value).join(","),N=document.getElementById("cnN");N.textContent=s.length;
+   const gm=document.getElementById("cnGm"),ml=document.getElementById("cnMail");
+   gm.href=s.length?"https://mail.google.com/mail/?view=cm&fs=1&bcc="+encodeURIComponent(em):"#";ml.href=s.length?"mailto:?bcc="+encodeURIComponent(em):"#";
+   [gm,ml].forEach(a=>a.style.opacity=s.length?1:.45);const v=vis();document.getElementById("cnAll").checked=v.length>0&&v.every(r=>r.querySelector(".cn").checked)};
+  T.addEventListener("change",e=>{if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
+  document.querySelector(".cnf").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();g=a.dataset.g;
+   document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&r.dataset.g!==g);upd()});
+  ["cnGm","cnMail"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!sel().length){e.preventDefault();alert("Prvo štikliraj kontakte.")}}));
+  document.getElementById("cnCopy").addEventListener("click",async e=>{const s=sel();if(!s.length)return;const t=s.map(i=>i.dataset.n?`${i.dataset.n} <${i.value}>`:i.value).join(", ");
+   try{await navigator.clipboard.writeText(t);e.target.textContent="Kopirano ("+s.length+")"}catch(_){prompt("Kopiraj adrese:",t)}setTimeout(()=>e.target.textContent="Kopiraj adrese",2000)});
+  upd()})();
+ </script>
 <?php elseif ($tab === 'stats'):
   $from = date('Y-m-d', strtotime('-29 days')); $wk = date('Y-m-d', strtotime('-6 days')); $today = date('Y-m-d');
   $V = []; $A = [];
@@ -524,5 +584,5 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 <?php endif; ?>
 </main>
 </div>
-<nav class="bnav"><?= $B('apps', '✎', 'Prijave', count($apps)) . $B('msgs', '✉', 'Poruke', count($msgs) ?: null) . $B('news', '✦', 'Novosti') . $B('vols', '♥', 'Volont.') . $B('stats', '▦', 'Posete') . $B('settings', '⚙', 'Podeš.') ?></nav>
+<nav class="bnav"><?= $B('apps', '✎', 'Prijave', count($apps)) . $B('msgs', '✉', 'Poruke', count($msgs) ?: null) . $B('news', '✦', 'Novosti') . $B('contacts', '☰', 'Kontakti') . $B('vols', '♥', 'Volont.') . $B('stats', '▦', 'Posete') . $B('settings', '⚙', 'Podeš.') ?></nav>
 <?php endif; ?></body></html>

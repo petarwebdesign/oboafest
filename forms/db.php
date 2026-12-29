@@ -19,6 +19,7 @@ function db(): PDO {
     id INTEGER PRIMARY KEY AUTOINCREMENT, form TEXT, email TEXT, name TEXT, data TEXT, created TEXT, sent INTEGER DEFAULT 0)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS subscribers(
     email TEXT PRIMARY KEY COLLATE NOCASE, lang TEXT DEFAULT "sr", created TEXT, token TEXT, unsub TEXT DEFAULT "")');
+  $pdo->exec('CREATE TABLE IF NOT EXISTS contacts(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, email TEXT UNIQUE COLLATE NOCASE, grp TEXT, note TEXT, created TEXT)');
   $pdo->exec('CREATE TABLE IF NOT EXISTS news_sent(campaign TEXT, email TEXT COLLATE NOCASE, at TEXT, ok INTEGER, PRIMARY KEY(campaign, email))');
   return $pdo;
 }
