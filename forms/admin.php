@@ -121,6 +121,20 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     $_SESSION['flash'] = $n ? "Uvezeno kontakata: $n." . ($skip ? " Preskočeno $skip redova bez adrese." : '') : 'U fajlu nije pronađena nijedna adresa. Izvezi kontakte kao CSV (Google ili Outlook format).';
     header('Location: admin.php?tab=contacts'); exit;
   }
+  if (isset($_POST['grpact'], $_POST['grpname'], $_POST['ids'])) {
+    $g = mb_substr(str_replace(',', ' ', trim((string)$_POST['grpname'])), 0, 60); $add = $_POST['grpact'] === 'add'; $n = 0;
+    if ($g !== '') {
+      $q = db()->prepare('SELECT grp FROM contacts WHERE id=?'); $u = db()->prepare('UPDATE contacts SET grp=? WHERE id=?');
+      foreach (array_filter(array_map('intval', explode(',', (string)$_POST['ids']))) as $id) {
+        $q->execute([$id]); $cur = $q->fetchColumn(); if ($cur === false) continue;
+        $list = array_values(array_filter(array_map('trim', explode(',', (string)$cur))));
+        $new = $add ? array_values(array_unique(array_merge($list, [$g]))) : array_values(array_filter($list, fn($x) => mb_strtolower($x) !== mb_strtolower($g)));
+        if ($new !== $list) { $u->execute([implode(', ', $new), $id]); $n++; }
+      }
+    }
+    $_SESSION['flash'] = $g === '' ? 'Upiši naziv grupe.' : ($add ? "Dodato u grupu „{$g}“: $n." : "Sklonjeno iz grupe „{$g}“: $n.");
+    header('Location: admin.php?tab=contacts'); exit;
+  }
   if (isset($_POST['addcontacts'])) {
     // One line per person: "Name <email>", "Name, email", or just an email. Existing addresses get the new name/group.
     $grp = trim(mb_substr((string)($_POST['grp'] ?? ''), 0, 60)); $note = trim(mb_substr((string)($_POST['note'] ?? ''), 0, 200));
@@ -420,6 +434,9 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Izabrano: <span id="cnN">0</span></h3>
   <div style="display:grid;gap:8px"><a class="btn2" id="cnGm" href="#" target="_blank" rel="noopener" style="text-align:center">Otvori u Gmailu</a><a class="btn2" id="cnMail" href="#" style="text-align:center">Otvori u mejl aplikaciji</a><button class="ghost" type="button" id="cnCopy">Kopiraj adrese</button></div>
   <p class="mut" style="margin:10px 0 0;font-size:13px">Adrese idu u <b>Bcc</b>, pa primaoci ne vide jedni druge. Mejl pišeš i šalješ ti. Za više od ~40 adresa koristi „Kopiraj adrese“ i nalepi ih u Bcc.</p></div>
+ <div class="card"><h3>Grupa</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Izabrane kontakte dodaj u grupu ili ih skloni iz nje. Nova grupa nastaje čim upišeš ime.</p>
+  <form method="post" id="cnGrp"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="ids" id="cnGrpIds">
+   <div style="display:grid;gap:8px"><input name="grpname" list="cnGrps" placeholder="Naziv grupe" required><button class="ghost" name="grpact" value="add">Dodaj u grupu</button><button class="ghost" name="grpact" value="rm">Skloni iz grupe</button></div></form></div>
  <div class="card"><h3>U Novosti</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane kontakte na listu za Novosti. Samo one koji su pristali da dobijaju vesti festivala.</p>
   <form method="post" id="cnNews"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="addsubs" id="cnNewsList">
    <div style="display:grid;gap:8px"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button class="ghost" type="submit">Dodaj izabrane u Novosti</button></div></form></div>
@@ -525,7 +542,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g => $k) echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; ?></div>
  <table id="cnT"><tr><th style="width:34px"><input type="checkbox" id="cnAll" aria-label="Izaberi sve prikazane"></th><th>Ime i imejl</th><th>Grupa</th><th>Napomena</th><th></th></tr>
  <?php foreach ($cons as $c): ?>
-  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
+  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" data-id="<?= (int)$c['id'] ?>" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
   <td><form class="del" method="post" onsubmit="return confirm('Obrisati kontakt?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="contacts"><input type="hidden" name="back" value="tab=contacts"><input type="hidden" name="del" value="<?= (int)$c['id'] ?>"><button class="x" aria-label="Obriši">×</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
  <script>
@@ -538,6 +555,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   T.addEventListener("change",e=>{if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
   document.querySelector(".cnf").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();g=a.dataset.g;
    document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&!r.dataset.g.includes("|"+g+"|"));upd()});
+  document.getElementById("cnGrp").addEventListener("submit",e=>{const s=sel();if(!s.length){e.preventDefault();alert("Prvo štikliraj kontakte.");return}document.getElementById("cnGrpIds").value=s.map(i=>i.dataset.id).join(",")});
   document.getElementById("cnNews").addEventListener("submit",e=>{const s=sel();if(!s.length){e.preventDefault();alert("Prvo štikliraj kontakte.");return}document.getElementById("cnNewsList").value=s.map(i=>i.value).join("\n")});
   ["cnGm","cnMail"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!sel().length){e.preventDefault();alert("Prvo štikliraj kontakte.")}}));
   document.getElementById("cnCopy").addEventListener("click",async e=>{const s=sel();if(!s.length)return;const t=s.map(i=>i.dataset.n?`${i.dataset.n} <${i.value}>`:i.value).join(", ");
