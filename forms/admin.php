@@ -52,6 +52,15 @@ if (!empty($_POST['password'])) {
   header('Location: admin.php'); exit;
 }
 $in = !empty($_SESSION['ok']);
+/* Save a contact; an existing address keeps its data, gains the new groups and fills empty name/note. Groups are stored comma-separated. */
+function contact_save(string $name, string $email, array $groups, string $note): void {
+  $name = mb_substr(trim($name), 0, 80); $note = mb_substr(trim($note), 0, 200);
+  $q = db()->prepare('SELECT id, name, grp, note FROM contacts WHERE email=?'); $q->execute([$email]); $c = $q->fetch(PDO::FETCH_ASSOC);
+  $groups = array_map(fn($g) => mb_substr(str_replace(',', ' ', trim($g)), 0, 60), $groups);
+  if (!$c) { db()->prepare('INSERT INTO contacts(name,email,grp,note,created) VALUES(?,?,?,?,?)')->execute([$name, $email, implode(', ', array_unique(array_filter($groups))), $note, date('c')]); return; }
+  $g = array_unique(array_filter(array_merge(array_map('trim', explode(',', (string)$c['grp'])), $groups)));
+  db()->prepare('UPDATE contacts SET name=?, grp=?, note=? WHERE id=?')->execute([$name !== '' ? $name : $c['name'], implode(', ', $g), $c['note'] !== '' ? $c['note'] : $note, $c['id']]);
+}
 if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
   if (isset($_POST['smtptest'])) {
     require_once __DIR__ . '/mailer.php';
@@ -82,25 +91,53 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
   }
   if (isset($_POST['newarrival'])) { setting_set('arrival_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za upitnik pre dolaska; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
   if (isset($_POST['newsurvey'])) { setting_set('survey_key', bin2hex(random_bytes(12))); $_SESSION['flash'] = 'Napravljen je novi link za anketu; stari više ne radi.'; header('Location: admin.php?tab=settings'); exit; }
+  if (isset($_FILES['csv']) && isset($_POST['importcsv'])) {
+    // Google Contacts / Outlook CSV: name, all e-mail columns, labels → groups, organisation and phone → note.
+    $f = $_FILES['csv']['tmp_name'] ?? ''; $n = 0; $skip = 0;
+    if ($f && is_uploaded_file($f) && ($fh = fopen($f, 'r'))) {
+      $head = fgetcsv($fh, 0, ',', '"', '\\') ?: [];
+      $head = array_map(fn($h) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$h))), $head);
+      $col = fn($names) => array_values(array_filter(array_keys($head), fn($i) => in_array($head[$i], $names, true)));
+      $emailCols = array_values(array_filter(array_keys($head), fn($i) => preg_match('/^e-?mail( address| \d+ - value)?$/', $head[$i])));
+      [$fi, $mi, $li, $ni, $gi, $oi] = [$col(['first name','given name'])[0] ?? null, $col(['middle name','additional name'])[0] ?? null, $col(['last name','family name'])[0] ?? null, $col(['name','display name','full name'])[0] ?? null, $col(['labels','group membership','categories'])[0] ?? null, $col(['organization name','organization 1 - name','company'])[0] ?? null];
+      $phCols = array_values(array_filter(array_keys($head), fn($i) => preg_match('/^(phone \d+ - value|mobile phone|primary phone)$/', $head[$i])));
+      $grpExtra = trim(mb_substr((string)($_POST['grp'] ?? ''), 0, 60));
+      while (($r = fgetcsv($fh, 0, ',', '"', '\\')) !== false) {
+        $v = fn($i) => $i === null ? '' : trim((string)($r[$i] ?? ''));
+        $emails = [];
+        foreach ($emailCols as $i) foreach (preg_split('/\s*:::\s*/', $v($i)) as $e) { $e = strtolower(preg_replace('/^[\s"“”\']+|[\s"“”\']+$/u', '', $e)); if (filter_var($e, FILTER_VALIDATE_EMAIL)) $emails[] = $e; }
+        if (!$emails) { $skip++; continue; }
+        $name = trim(preg_replace('/\s+/', ' ', implode(' ', array_filter([$v($fi), $v($mi), $v($li)]))));
+        if ($name === '') $name = $v($ni);
+        $name = trim(preg_replace('/^[\s"“”_]+|[\s"“”_]+$/u', '', $name));
+        if (str_contains($name, '@') || !preg_match('/\p{L}/u', $name)) $name = '';
+        $g = array_filter(array_map('trim', preg_split('/\s*:::\s*/', $v($gi))), fn($x) => $x !== '' && $x[0] !== '*');
+        if ($grpExtra !== '') $g[] = $grpExtra;
+        $note = implode(' · ', array_filter(array_merge([$v($oi)], array_map(fn($i) => $v($i) ? 'tel. ' . $v($i) : '', $phCols))));
+        foreach (array_unique($emails) as $e) { contact_save($name, $e, array_values(array_unique($g)), $note); $n++; }
+      }
+      fclose($fh);
+    }
+    $_SESSION['flash'] = $n ? "Uvezeno kontakata: $n." . ($skip ? " Preskočeno $skip redova bez adrese." : '') : 'U fajlu nije pronađena nijedna adresa. Izvezi kontakte kao CSV (Google ili Outlook format).';
+    header('Location: admin.php?tab=contacts'); exit;
+  }
   if (isset($_POST['addcontacts'])) {
     // One line per person: "Name <email>", "Name, email", or just an email. Existing addresses get the new name/group.
     $grp = trim(mb_substr((string)($_POST['grp'] ?? ''), 0, 60)); $note = trim(mb_substr((string)($_POST['note'] ?? ''), 0, 200));
-    $up = db()->prepare('INSERT INTO contacts(name,email,grp,note,created) VALUES(?,?,?,?,?) ON CONFLICT(email) DO UPDATE SET name=CASE WHEN excluded.name<>"" THEN excluded.name ELSE name END, grp=CASE WHEN excluded.grp<>"" THEN excluded.grp ELSE grp END, note=CASE WHEN excluded.note<>"" THEN excluded.note ELSE note END');
     $n = 0;
     foreach (preg_split('/\r?\n|;/', (string)$_POST['addcontacts']) as $line) {
       if (!preg_match('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i', $line, $m)) continue;
       $e = strtolower($m[0]); if (!filter_var($e, FILTER_VALIDATE_EMAIL)) continue;
       $nm = trim(str_replace([$m[0], '<', '>', '"'], '', $line), " \t,;-:");
-      $up->execute([mb_substr($nm, 0, 80), $e, $grp, $note, date('c')]); $n++;
+      contact_save($nm, $e, $grp === '' ? [] : [$grp], $note); $n++;
     }
     $_SESSION['flash'] = $n ? "Sačuvano kontakata: $n." : 'Nije pronađena nijedna adresa.';
     header('Location: admin.php?tab=contacts'); exit;
   }
   if (isset($_POST['importapps'])) {
     $grp = 'Polaznici ' . date('Y'); $n = 0;
-    $ins = db()->prepare('INSERT OR IGNORE INTO contacts(name,email,grp,note,created) VALUES(?,?,?,"",?)');
-    foreach (db()->query("SELECT name, email FROM applications WHERE status IN ('selected','deposit')") as $r) { $ins->execute([$r['name'], strtolower($r['email']), $grp, date('c')]); $n += $ins->rowCount(); }
-    $_SESSION['flash'] = "Dodato iz prijava: $n (grupa „{$grp}“). Već postojeći kontakti nisu menjani.";
+    foreach (db()->query("SELECT name, email FROM applications WHERE status IN ('selected','deposit')") as $r) { contact_save((string)$r['name'], strtolower($r['email']), [$grp], ''); $n++; }
+    $_SESSION['flash'] = "Dodato iz prijava: $n (grupa „{$grp}“).";
     header('Location: admin.php?tab=contacts'); exit;
   }
   if (isset($_POST['addsubs'])) {
@@ -325,7 +362,8 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $subs = []; try { subscribers_import(); $subs = db()->query('SELECT rowid AS rid, * FROM subscribers ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $active = array_values(array_filter($subs, fn($r) => $r['unsub'] === ''));
   $cons = []; try { $cons = db()->query('SELECT * FROM contacts ORDER BY grp COLLATE NOCASE, name COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
-  $grps = array_values(array_unique(array_filter(array_map(fn($c) => (string)$c['grp'], $cons))));
+  $grps = []; foreach ($cons as $c) foreach (explode(',', (string)$c['grp']) as $g) if (($g = trim($g)) !== '') $grps[$g] = ($grps[$g] ?? 0) + 1;
+  ksort($grps, SORT_NATURAL | SORT_FLAG_CASE);
   $dir = __DIR__ . '/data';
   $chk = [
     'PHP ' . PHP_VERSION => version_compare(PHP_VERSION, '7.4', '>='),
@@ -475,12 +513,16 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
    <textarea name="addcontacts" rows="4" required placeholder="Ana Anić &lt;ana@primer.com&gt;&#10;Marko Marković, marko@primer.rs"></textarea>
    <div class="row"><input name="grp" list="cnGrps" placeholder="Grupa (npr. Mentori, Mediji, Partneri)" style="flex:1"><input name="note" placeholder="Napomena (nije obavezno)" style="flex:1"><button>Sačuvaj</button></div>
-   <datalist id="cnGrps"><?php foreach ($grps as $g) echo '<option value="' . h($g) . '">'; ?></datalist></form></div>
+   <datalist id="cnGrps"><?php foreach (array_keys($grps) as $g) echo '<option value="' . h($g) . '">'; ?></datalist></form></div>
+ <div class="card set"><h2>Uvezi iz fajla</h2>
+  <p class="mut" style="margin:0 0 10px">CSV izvezen iz Google kontakata (contacts.google.com → Izvezi → Google CSV) ili iz Outlooka. Oznake (labels) iz Google-a postaju grupe, a firma i telefon idu u napomenu. Adrese koje već postoje se ne dupliraju.</p>
+  <form method="post" enctype="multipart/form-data" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+   <div class="row"><input type="file" name="csv" accept=".csv,text/csv" required style="flex:1"><input name="grp" list="cnGrps" placeholder="Dodaj im i grupu (nije obavezno)" style="flex:1"><button name="importcsv" value="1">Uvezi</button></div></form></div>
  <?php if (!$cons): ?><div class="card empty">Još nema kontakata.</div><?php else: ?>
- <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g) { $k = count(array_filter($cons, fn($c) => $c['grp'] === $g)); echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; } ?></div>
+ <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g => $k) echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; ?></div>
  <table id="cnT"><tr><th style="width:34px"><input type="checkbox" id="cnAll" aria-label="Izaberi sve prikazane"></th><th>Ime i imejl</th><th>Grupa</th><th>Napomena</th><th></th></tr>
  <?php foreach ($cons as $c): ?>
-  <tr data-g="<?= h($c['grp']) ?>"><td><input type="checkbox" class="cn" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
+  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
   <td><form class="del" method="post" onsubmit="return confirm('Obrisati kontakt?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="contacts"><input type="hidden" name="back" value="tab=contacts"><input type="hidden" name="del" value="<?= (int)$c['id'] ?>"><button class="x" aria-label="Obriši">×</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
  <script>
@@ -492,7 +534,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
    [gm,ml].forEach(a=>a.style.opacity=s.length?1:.45);const v=vis();document.getElementById("cnAll").checked=v.length>0&&v.every(r=>r.querySelector(".cn").checked)};
   T.addEventListener("change",e=>{if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
   document.querySelector(".cnf").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();g=a.dataset.g;
-   document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&r.dataset.g!==g);upd()});
+   document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&!r.dataset.g.includes("|"+g+"|"));upd()});
   ["cnGm","cnMail"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!sel().length){e.preventDefault();alert("Prvo štikliraj kontakte.")}}));
   document.getElementById("cnCopy").addEventListener("click",async e=>{const s=sel();if(!s.length)return;const t=s.map(i=>i.dataset.n?`${i.dataset.n} <${i.value}>`:i.value).join(", ");
    try{await navigator.clipboard.writeText(t);e.target.textContent="Kopirano ("+s.length+")"}catch(_){prompt("Kopiraj adrese:",t)}setTimeout(()=>e.target.textContent="Kopiraj adrese",2000)});
