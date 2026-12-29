@@ -802,7 +802,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
 .dons .dn{min-width:0}.dons .dn b{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dons .dn span{font-size:12.5px;color:var(--muted)}
 .dons .dm{font-weight:700;font-size:14.5px;white-space:nowrap}
 .help{list-style:none;margin:0;padding:0}.help li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}.help li:last-child{border:0}.help span{color:var(--muted);font-size:14.5px}
-.sharebtn{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.sharebtn{background:none;border:0;padding:0;font:inherit;cursor:pointer}.help .sharebtn{display:inline-flex;margin-top:10px}
 @media(max-width:560px){.ips{grid-template-columns:1fr}.ipsq{width:170px;height:170px}}
 .amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 16px}
 .amounts button{min-height:54px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 16px var(--sans);cursor:pointer;white-space:nowrap}
@@ -851,7 +851,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
     <ul class="help">
      <li><b>Donate</b><span>Every gift brings the festival a step closer.</span></li>
      <li><b>Share</b><span>Help more people hear about the festival. <button class="link sharebtn" type="button" id="shareDon">Share this page</button></span></li>
-     <li><b>Get involved</b><span>Volunteer, suggest an idea, become part of the story. <button class="link" type="button" data-goto="volunteer">Become a volunteer</button></span></li>
+     <li><b>Get involved</b><span>Volunteer, suggest an idea, become part of the story. <button class="link sharebtn" type="button" data-goto="volunteer">Become a volunteer</button></span></li>
     </ul>
    </div>
   </aside>
