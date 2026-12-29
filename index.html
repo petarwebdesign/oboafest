@@ -491,9 +491,7 @@ td.time{white-space:nowrap}
 <!-- ================= SHARED PAGE HEAD ================= -->
 <style>
 .ph{padding-block:clamp(40px,7vw,90px) clamp(20px,3vw,36px);position:relative;isolation:isolate}
-.ph::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-2;background:
- radial-gradient(40% 90% at 92% 20%,rgb(var(--acc)/.10),transparent 70%),
- linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--heroBg) 70%,var(--bg)) 30%,var(--bg) 100%)}
+.ph::before{content:none}
 .ph::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:clamp(120px,14vw,200px);aspect-ratio:1;border-radius:50%;
  background:var(--yel);opacity:calc(var(--discOp)*.85);right:calc(50% - 50vw - 70px);top:clamp(10px,2vw,30px)}
 .ph>*{position:relative}
