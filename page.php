@@ -5,22 +5,22 @@
    The app in index.html then opens the page from the address. */
 const CANON = 'https://oboafest.com/';
 $P = [
-  'home'        => ['Oboa Fest — međunarodni festival oboe u Beogradu', 'Oboa Fest — međunarodni festival oboe u Beogradu od 2018. Masterklas sa vodećim oboistima Evrope, besplatni koncerti u Sali Beogradske filharmonije i arhiva devet izdanja.'],
-  'about'       => ['O festivalu — Oboa Fest', 'Kako je nastao Oboa Fest, ko ga organizuje i zašto su svi koncerti besplatni. International oboe festival in Belgrade since 2018.'],
-  'program'     => ['Program 2027 — Oboa Fest', 'Program 10. Oboa Festa, 28. jun – 1. jul 2027, Sala Beogradske filharmonije: koncerti, masterklas, radionice i izložbe. Ulaz na sve koncerte je besplatan.'],
-  'archive'     => ['Arhiva — Oboa Fest', 'Sva izdanja Oboa Festa od 2018: mentori, programi, plakati, nagrade, fotografije i tekstovi iz medija.'],
-  'award'       => ['Nagrada „Ljubiša Petruševski“ — Oboa Fest', 'Nagrada za najperspektivnijeg mladog oboistu masterklasa, nazvana po solo oboisti Beogradske filharmonije i profesoru FMU. Dobitnici od 2022.'],
-  'mentors'     => ['Mentori — Oboa Fest', 'Gostujući mentori Oboa Festa: solo oboisti vodećih evropskih i američkih orkestara i profesori konzervatorijuma.'],
-  'gallery'     => ['Galerija — Oboa Fest', 'Fotografije sa koncerata, masterklasa i radionica pravljenja piskova Oboa Festa.'],
-  'privacy'     => ['Privatnost — Oboa Fest', 'Kako Oboa Fest čuva podatke iz prijava i poruka. Sajt ne koristi kolačiće za praćenje.'],
-  'belgrade'    => ['Boravak u Beogradu — Oboa Fest', 'Kako stići do Sale Beogradske filharmonije, gde odsesti i šta videti u Beogradu tokom Oboa Festa.'],
-  'press'       => ['Mediji — Oboa Fest', 'Tekstovi, TV i radio prilozi o Oboa Festu po godinama.'],
-  'presskit'    => ['Materijali za novinare — Oboa Fest', 'Osnovne činjenice, gotovi tekstovi za objavu, logo i plakati Oboa Festa za preuzimanje.'],
-  'reviews'     => ['Utisci — Oboa Fest', 'Utisci polaznika, mentora i publike Oboa Festa.'],
-  'masterclass' => ['Masterklas 2027 — prijave — Oboa Fest', 'Prijavi se za masterklas Oboa Fest 10 sa Philippeom Tondreom (Philadelphia Orchestra): 10 mesta za aktivne polaznike, 2 časa sa mentorom, završni koncert, Beograd, 28. jun – 1. jul 2027.'],
-  'donate'      => ['Doniraj — Oboa Fest', 'Podrži Oboa Fest uplatom na račun ili IPS QR kodom. Koncerti su besplatni zahvaljujući donatorima i partnerima.'],
-  'partners'    => ['Sponzori i prijatelji — Oboa Fest', 'Institucije, proizvođači instrumenata i prijatelji koji podržavaju Oboa Fest.'],
-  'contact'     => ['Kontakt — Oboa Fest', 'Piši Oboa Festu: masterklas, koncerti, mediji, saradnja. Česta pitanja o festivalu i prijavama.'],
+  'home'        => ['Oboa Fest — zvanična stranica | Festival oboe Beograd', 'Zvanična stranica Oboa Festa, međunarodnog festivala oboe u Beogradu. Masterklas sa vodećim oboistima i besplatni koncerti, 28. jun – 1. jul 2027.'],
+  'about'       => ['O festivalu — Oboa Fest, festival oboe u Beogradu', 'Oboa Fest je međunarodni festival oboe u Beogradu od 2018: kako je nastao, ko ga organizuje i zašto su svi koncerti besplatni.'],
+  'program'     => ['Program 2027 — Oboa Fest 10, Beograd', 'Program 10. Oboa Festa, 28. jun – 1. jul 2027, Sala Beogradske filharmonije: koncerti, masterklas, radionica piskova i izložba instrumenata.'],
+  'archive'     => ['Arhiva izdanja 2018–2026 — Oboa Fest', 'Svih devet izdanja Oboa Festa: mentori, programi, plakati, nagrade, fotografije i tekstovi iz medija, od 2018. do 2026.'],
+  'award'       => ['Nagrada „Ljubiša Petruševski“ — Oboa Fest', 'Nagrada Oboa Festa za najboljeg mladog oboistu masterklasa: solistički resital u Sali Beogradske filharmonije. Dobitnici od 2022.'],
+  'mentors'     => ['Mentori masterklasa — Oboa Fest', 'Gostujući mentori Oboa Festa: solo oboisti vodećih orkestara Evrope i Amerike i profesori konzervatorijuma, od 2018. do danas.'],
+  'gallery'     => ['Galerija fotografija — Oboa Fest', 'Fotografije sa Oboa Festa po godinama: koncerti, masterklasi, radionice pravljenja piskova i popravka instrumenata.'],
+  'privacy'     => ['Zaštita podataka — Oboa Fest', 'Kako Oboa Fest čuva podatke iz prijava i poruka, koje kolačiće koristi i kako možeš da ih isključiš.'],
+  'belgrade'    => ['Boravak u Beogradu — Oboa Fest', 'Kako stići do Sale Beogradske filharmonije, gde odsesti i šta videti u Beogradu tokom Oboa Festa. Vodič za polaznike i goste.'],
+  'press'       => ['Mediji o festivalu — Oboa Fest', 'Tekstovi, TV i radio prilozi o Oboa Festu po godinama, od prvog izdanja 2018. do danas.'],
+  'presskit'    => ['Materijali za novinare — Oboa Fest', 'Press kit Oboa Festa: osnovne činjenice, gotovi tekstovi za objavu, logo i plakati za preuzimanje.'],
+  'reviews'     => ['Utisci polaznika i publike — Oboa Fest', 'Šta kažu polaznici, mentori i publika Oboa Festa. Ostavi i svoj utisak o festivalu oboe u Beogradu.'],
+  'masterclass' => ['Masterklas za obou 2027 — prijave | Oboa Fest', 'Prijavi se za masterklas Oboa Fest 10 sa Filipom Tondrom (Filadelfijski orkestar): 10 mesta, 2 časa, radionica piskova. Beograd, 28. jun – 1. jul 2027.'],
+  'donate'      => ['Doniraj — podrži Oboa Fest', 'Podrži Oboa Fest uplatom na račun ili IPS QR kodom. Donacije pokrivaju mentore, salu i radionice, da koncerti ostanu besplatni.'],
+  'partners'    => ['Sponzori i partneri — Oboa Fest', 'Institucije, proizvođači instrumenata i prijatelji koji podržavaju Oboa Fest: Beogradska filharmonija, SOKOJ, Marigaux i drugi.'],
+  'contact'     => ['Kontakt — Oboa Fest', 'Piši Oboa Festu: masterklas, koncerti, mediji i saradnja. Odgovori na česta pitanja o festivalu i prijavama.'],
 ];
 $p = $_GET['p'] ?? 'home';
 if (!isset($P[$p])) { header('Location: /', true, 301); exit; }
