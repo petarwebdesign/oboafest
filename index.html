@@ -72,6 +72,7 @@ p{margin:0 0 1em;max-width:62ch}a{color:inherit}
 .red{background:linear-gradient(90deg,var(--redTxt) 30%,var(--redHi));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--btn);color:var(--onRed);font:700 16px var(--sans);text-decoration:none;cursor:pointer;box-shadow:none}
 .btn:hover{background:var(--btn2)}
+.btn.don,.btn.dark.don,.btn.line.don{background:var(--ink);color:var(--card);box-shadow:none;border:0;font-weight:600}.btn.don:hover{opacity:.88}.btn.don .dh{width:16px;height:16px;flex:none;fill:var(--red);stroke:none;margin-left:-2px}
 .btn.dark{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);min-height:40px;font-size:14.5px;font-weight:500;padding:0 14px;border-radius:999px}
 .btn.white{background:#fff;color:#000;box-shadow:none}
 .promo .btn.white,.chatmain .btn.white{background:var(--btn);color:var(--onRed)}.promo .btn.white:hover{background:var(--btn2)}
@@ -185,7 +186,7 @@ footer nav a[aria-current=page],.flegal a[aria-current=page]{color:var(--redTxt)
   <nav class="nav" aria-label="Main">
    <a href="#about">About</a><a href="#program">Programme</a><div class="dd"><a href="#archive" class="ddt" aria-haspopup="true">Archive<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a><div class="ddm"><a href="#archive">Editions</a><a href="#award">Petruševski Prize</a><a href="#mentors">Mentors</a><a href="#gallery">Gallery</a><a href="#press">Press</a><a href="#presskit">Press kit</a><a href="#reviews">Reviews</a><a href="#partners">Partners</a></div></div><a href="#masterclass">Masterclass</a><a href="#contact">Contact</a>
   </nav>
-  <div class="topR"><a class="livepill" id="livePill" href="#program" hidden target="_blank" rel="noopener"><i></i><span>Live</span></a><button class="btn line install" id="installBtn" hidden style="min-height:40px;font-size:14px;font-weight:500;padding:0 14px">Install app</button><a class="btn dark" href="#donate">Donate</a><a class="btn apply" href="#masterclass">Apply now</a></div>
+  <div class="topR"><a class="livepill" id="livePill" href="#program" hidden target="_blank" rel="noopener"><i></i><span>Live</span></a><button class="btn line install" id="installBtn" hidden style="min-height:40px;font-size:14px;font-weight:500;padding:0 14px">Install app</button><a class="btn dark don" href="#donate"><svg class="dh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg>Donate</a><a class="btn apply" href="#masterclass">Apply now</a></div>
  </div>
 </header>
 
@@ -1445,7 +1446,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--redTxt)}
  <div class="wrap fgrid">
   <div class="fbrand"><a class="brand" href="#home" aria-label="Oboa Fest home"><img src="img/logo.png" alt="Oboa Fest" width="80" height="96"></a>
    <p>International oboe festival, held in Belgrade since 2018.</p>
-   <div class="fcta"><a class="btn apply" href="#masterclass">Apply now</a><a class="btn line" href="#donate">Donate</a></div><div class="soc" id="soc" data-dyn></div></div>
+   <div class="fcta"><a class="btn apply" href="#masterclass">Apply now</a><a class="btn line don" href="#donate"><svg class="dh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg>Donate</a></div><div class="soc" id="soc" data-dyn></div></div>
   <nav aria-label="Festival"><h4>Festival</h4><ul><li><a href="#about">About</a></li><li><a href="#program">Programme 2027</a></li><li><a href="#masterclass">Masterclass</a></li><li><a href="#belgrade">Visiting Belgrade</a></li><li><a href="#donate">Donate</a></li><li><a href="#contact">Contact</a></li></ul></nav>
   <nav aria-label="Archive"><h4>Archive</h4><ul><li><a href="#archive">Editions</a></li><li><a href="#award">Petruševski Prize</a></li><li><a href="#mentors">Mentors</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#press">Press</a></li><li><a href="#presskit">Press kit</a></li><li><a href="#reviews">Reviews</a></li><li><a href="#partners">Partners</a></li></ul></nav>
   <div><h4>Contact</h4><ul>
