@@ -63,7 +63,7 @@ if ($code && $form === 'masterclass') {
     $note = array_filter(['Kod sa sajta: ' . $code,
       !empty($fields['role']) ? 'Učešće: ' . $fields['role'] : '', !empty($fields['level']) ? 'Nivo: ' . $fields['level'] : '',
       !empty($fields['teacher']) ? 'Profesor: ' . $fields['teacher'] : '',
-      !empty($fields['dob']) ? 'Datum rođenja: ' . fdate($fields['dob']) : '', $fields['message'] ?? '']);
+      !empty($fields['dob']) ? 'Datum rođenja: ' . fdate($fields['dob']) : '', !empty($fields['accompanist']) ? 'Korepetitor: ' . $fields['accompanist'] : '', $fields['message'] ?? '']);
     $payload = json_encode(['name' => $name, 'email' => $email, 'phone' => $fields['phone'] ?? '', 'instrument' => 'oboa',
       'repertoire' => $fields['repertoire'] ?? '', 'age' => $age,
       'school' => trim(($fields['school'] ?? '') . (!empty($fields['teacher']) ? ', ' . $fields['teacher'] : ''), ', '), 'country' => $fields['country'] ?? '',
