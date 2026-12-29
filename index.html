@@ -784,8 +784,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
 .gtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:rgb(var(--inkc)/.85)}
 .gst{background:var(--yel);color:#0A0A0A;font-weight:700;border-radius:999px;padding:4px 12px;font-size:13px}
 .ips{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.ipsq{width:150px;height:150px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--line);display:grid;place-items:center}
-.ipsq img{width:100%;height:100%;object-fit:contain}
+.ipsq{width:180px;height:180px;border-radius:12px;background:#fff;padding:8px;border:1px solid var(--line);display:grid;place-items:center}
+.ipsq img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .ipsph{font-weight:700;color:var(--redTxt);font-size:15px;text-align:center}
 .ips h3{font-size:18px;margin:0 0 4px}
 .steps{margin:0;padding-left:20px;font-size:14.5px}.steps li{padding:3px 0}
@@ -829,7 +829,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <dl class="dl pay" id="pay" data-dyn></dl>
 
    <div class="ips">
-    <div class="ipsq"><img src="img/ips-qr.png" loading="lazy" alt="NBS IPS QR code for donations to Oboa Fest" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ipsph',textContent:'IPS QR'}))"></div>
+    <div class="ipsq"><img src="img/ips-qr.png?v=2" width="760" height="760" loading="lazy" alt="NBS IPS QR code for donations to Oboa Fest" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ipsph',textContent:'IPS QR'}))"></div>
     <div><h3>Donate with NBS IPS QR</h3><p class="muted" style="margin:0 0 8px">Scan the code straight from your bank's app. Works with every bank in Serbia that supports IPS payments.</p>
      <ol class="steps"><li>Open your bank's app on your phone.</li><li>Choose IPS payment or Scan QR code.</li><li>Scan the code — the recipient details fill in automatically.</li><li>Enter the amount and confirm.</li></ol></div>
    </div>
