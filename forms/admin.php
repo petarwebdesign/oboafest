@@ -420,6 +420,9 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Izabrano: <span id="cnN">0</span></h3>
   <div style="display:grid;gap:8px"><a class="btn2" id="cnGm" href="#" target="_blank" rel="noopener" style="text-align:center">Otvori u Gmailu</a><a class="btn2" id="cnMail" href="#" style="text-align:center">Otvori u mejl aplikaciji</a><button class="ghost" type="button" id="cnCopy">Kopiraj adrese</button></div>
   <p class="mut" style="margin:10px 0 0;font-size:13px">Adrese idu u <b>Bcc</b>, pa primaoci ne vide jedni druge. Mejl pišeš i šalješ ti. Za više od ~40 adresa koristi „Kopiraj adrese“ i nalepi ih u Bcc.</p></div>
+ <div class="card"><h3>U Novosti</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane kontakte na listu za Novosti. Samo one koji su pristali da dobijaju vesti festivala.</p>
+  <form method="post" id="cnNews"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="addsubs" id="cnNewsList">
+   <div style="display:grid;gap:8px"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button class="ghost" type="submit">Dodaj izabrane u Novosti</button></div></form></div>
  <div class="card"><h3>Iz prijava</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane polaznike kao kontakte.</p>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button class="ghost" name="importapps" value="1">Dodaj polaznike</button></form></div>
  <?php } elseif ($tab === 'stats') { ?>
@@ -535,6 +538,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   T.addEventListener("change",e=>{if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
   document.querySelector(".cnf").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();g=a.dataset.g;
    document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&!r.dataset.g.includes("|"+g+"|"));upd()});
+  document.getElementById("cnNews").addEventListener("submit",e=>{const s=sel();if(!s.length){e.preventDefault();alert("Prvo štikliraj kontakte.");return}document.getElementById("cnNewsList").value=s.map(i=>i.value).join("\n")});
   ["cnGm","cnMail"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{if(!sel().length){e.preventDefault();alert("Prvo štikliraj kontakte.")}}));
   document.getElementById("cnCopy").addEventListener("click",async e=>{const s=sel();if(!s.length)return;const t=s.map(i=>i.dataset.n?`${i.dataset.n} <${i.value}>`:i.value).join(", ");
    try{await navigator.clipboard.writeText(t);e.target.textContent="Kopirano ("+s.length+")"}catch(_){prompt("Kopiraj adrese:",t)}setTimeout(()=>e.target.textContent="Kopiraj adrese",2000)});
