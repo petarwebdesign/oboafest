@@ -121,6 +121,26 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
     $_SESSION['flash'] = $n ? "Uvezeno kontakata: $n." . ($skip ? " Preskočeno $skip redova bez adrese." : '') : 'U fajlu nije pronađena nijedna adresa. Izvezi kontakte kao CSV (Google ili Outlook format).';
     header('Location: admin.php?tab=contacts'); exit;
   }
+  if (isset($_POST['newgrp'])) {
+    $g = mb_substr(str_replace(',', ' ', trim((string)$_POST['newgrp'])), 0, 60);
+    $L = json_decode(setting('contact_groups', '[]'), true) ?: [];
+    if ($g !== '' && !in_array(mb_strtolower($g), array_map('mb_strtolower', $L), true)) { $L[] = $g; setting_set('contact_groups', json_encode(array_values($L), JSON_UNESCAPED_UNICODE)); }
+    $_SESSION['flash'] = $g === '' ? 'Upiši naziv grupe.' : "Grupa „{$g}“ je spremna. Dodaj joj kontakte.";
+    header('Location: admin.php?tab=contacts'); exit;
+  }
+  if (isset($_POST['delgrp'])) {
+    $g = trim((string)$_POST['delgrp']); $n = 0;
+    $L = array_values(array_filter(json_decode(setting('contact_groups', '[]'), true) ?: [], fn($x) => mb_strtolower($x) !== mb_strtolower($g)));
+    setting_set('contact_groups', json_encode($L, JSON_UNESCAPED_UNICODE));
+    $u = db()->prepare('UPDATE contacts SET grp=? WHERE id=?');
+    foreach (db()->query('SELECT id, grp FROM contacts') as $c) {
+      $list = array_values(array_filter(array_map('trim', explode(',', (string)$c['grp']))));
+      $new = array_values(array_filter($list, fn($x) => mb_strtolower($x) !== mb_strtolower($g)));
+      if ($new !== $list) { $u->execute([implode(', ', $new), $c['id']]); $n++; }
+    }
+    $_SESSION['flash'] = "Grupa „{$g}“ je obrisana. Kontakti su ostali ($n ih je bilo u njoj).";
+    header('Location: admin.php?tab=contacts'); exit;
+  }
   if (isset($_POST['grpact'], $_POST['grpname'], $_POST['ids'])) {
     $g = mb_substr(str_replace(',', ' ', trim((string)$_POST['grpname'])), 0, 60); $add = $_POST['grpact'] === 'add'; $n = 0;
     if ($g !== '') {
@@ -295,6 +315,8 @@ a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
 .right .card{padding:14px 16px}.right h3{margin:0 0 8px;font-size:14px}
 .right form.srch{display:grid;gap:8px}.right input[type=search]{min-width:0;width:100%}
 .chips,.bnav{display:none}
+.glist{list-style:none;margin:0 0 10px;padding:0}.glist li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.glist form{margin:0}
+.cg{min-width:180px}.gch{display:inline-flex;align-items:center;gap:2px;background:#F0F0F0;border-radius:999px;padding:2px 4px 2px 10px;margin:0 4px 4px 0;font-size:13px}.gch button{border:0;background:none;color:#888;font-size:15px;line-height:1;padding:0 4px;cursor:pointer}.gch button:hover{color:#B3261E}.gadd{font-size:13px;padding:3px 6px;border:1px dashed #BDBDBD;border-radius:999px;background:#fff;color:#555;max-width:120px}
 .addc summary{cursor:pointer;font-weight:700;font-size:16px}.addc[open] summary{margin-bottom:4px}
 .seg{display:inline-flex;gap:4px;padding:4px;background:#E9E9E9;border-radius:999px;margin:0 0 14px}.seg a{padding:7px 14px;border-radius:999px;color:#333;text-decoration:none;font-weight:600;font-size:14px}.seg a span{opacity:.55;font-weight:500;margin-left:2px}.seg a.on{background:#fff;color:#0A0A0A;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .cnf{gap:6px}.cnf a{font-size:13.5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#111;text-decoration:none}.cnf{margin-top:16px!important}.cnf a.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
@@ -379,6 +401,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $active = array_values(array_filter($subs, fn($r) => $r['unsub'] === ''));
   $cons = []; try { $cons = db()->query('SELECT * FROM contacts ORDER BY (name=""), name COLLATE NOCASE, email')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $grps = []; foreach ($cons as $c) foreach (explode(',', (string)$c['grp']) as $g) if (($g = trim($g)) !== '') $grps[$g] = ($grps[$g] ?? 0) + 1;
+  foreach (json_decode(setting('contact_groups', '[]'), true) ?: [] as $g) if (!isset($grps[$g])) $grps[$g] = 0;
   ksort($grps, SORT_NATURAL | SORT_FLAG_CASE);
   $dir = __DIR__ . '/data';
   $chk = [
@@ -436,9 +459,11 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Izabrano: <span id="cnN">0</span></h3>
   <div style="display:grid;gap:8px"><a class="btn2" id="cnGm" href="#" target="_blank" rel="noopener" style="text-align:center">Otvori u Gmailu</a><a class="btn2" id="cnMail" href="#" style="text-align:center">Otvori u mejl aplikaciji</a><button class="ghost" type="button" id="cnCopy">Kopiraj adrese</button></div>
   <p class="mut" style="margin:10px 0 0;font-size:13px">Adrese idu u <b>Bcc</b>, pa primaoci ne vide jedni druge. Mejl pišeš i šalješ ti. Za više od ~40 adresa koristi „Kopiraj adrese“ i nalepi ih u Bcc.</p></div>
- <div class="card"><h3>Grupa</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Izabrane kontakte dodaj u grupu ili ih skloni iz nje. Nova grupa nastaje čim upišeš ime.</p>
-  <form method="post" id="cnGrp"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="ids" id="cnGrpIds">
-   <div style="display:grid;gap:8px"><input name="grpname" list="cnGrps" placeholder="Naziv grupe" required><button class="ghost" name="grpact" value="add">Dodaj u grupu</button><button class="ghost" name="grpact" value="rm">Skloni iz grupe</button></div></form></div>
+ <div class="card"><h3>Grupe</h3>
+  <?php if ($grps): ?><ul class="glist"><?php foreach ($grps as $g => $k): ?><li><span><?= h($g) ?> <small class="mut"><?= $k ?></small></span><form method="post" onsubmit="return confirm('Obrisati grupu „<?= h($g) ?>“? Kontakti ostaju, samo se skida ova grupa.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="delgrp" value="<?= h($g) ?>"><button class="x" aria-label="Obriši grupu <?= h($g) ?>">Obriši</button></form></li><?php endforeach; ?></ul><?php else: ?><p class="mut" style="margin:0 0 10px;font-size:13px">Još nema grupa.</p><?php endif; ?>
+  <form method="post" style="display:flex;gap:6px"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input name="newgrp" placeholder="Nova grupa" required style="flex:1;min-width:0"><button class="ghost">Dodaj</button></form>
+  <p class="mut" style="margin:10px 0 0;font-size:13px">Kontakt dodaješ u grupu u njegovom redu (+ grupa). Za više njih odjednom: štikliraj ih, pa izaberi grupu ispod.</p>
+  <form method="post" id="cnGrp" style="margin-top:8px;display:grid;gap:6px"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="ids" id="cnGrpIds"><select name="grpname" required><option value="">Izaberi grupu…</option><?php foreach (array_keys($grps) as $g) echo '<option>' . h($g) . '</option>'; ?></select><button class="ghost" name="grpact" value="add">Dodaj štiklirane u grupu</button><button class="ghost" name="grpact" value="rm">Skloni štiklirane iz grupe</button></form></div>
  <div class="card"><h3>Lista za obaveštenja</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane na listu koja dobija mejl kad se otvore prijave. Samo one koji su na to pristali.</p>
   <form method="post" id="cnNews"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="addsubs" id="cnNewsList">
    <div style="display:grid;gap:8px"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button class="ghost" type="submit">Dodaj na listu</button></div></form></div>
@@ -549,17 +574,21 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g => $k) echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; ?></div>
  <table id="cnT"><tr><th style="width:34px"><input type="checkbox" id="cnAll" aria-label="Izaberi sve prikazane"></th><th>Ime i imejl</th><th>Grupa</th><th>Napomena</th><th></th></tr>
  <?php foreach ($cons as $c): ?>
-  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" data-id="<?= (int)$c['id'] ?>" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><?= $c['name'] !== '' ? '<b>' . h($c['name']) . '</b><br>' : '' ?><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
+  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" data-id="<?= (int)$c['id'] ?>" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><?= $c['name'] !== '' ? '<b>' . h($c['name']) . '</b><br>' : '' ?><?= h($c['email']) ?></td><td class="cg"><?php $cg = array_values(array_filter(array_map('trim', explode(',', (string)$c['grp'])))); foreach ($cg as $g): ?><span class="gch"><?= h($g) ?><button type="button" class="grm" data-id="<?= (int)$c['id'] ?>" data-g="<?= h($g) ?>" aria-label="Skloni iz grupe <?= h($g) ?>">×</button></span><?php endforeach; ?><?php $free = array_diff(array_keys($grps), $cg); if ($free): ?><select class="gadd" data-id="<?= (int)$c['id'] ?>" aria-label="Dodaj u grupu"><option value="">+ grupa</option><?php foreach ($free as $g) echo '<option>' . h($g) . '</option>'; ?></select><?php endif; ?></td><td><small><?= h($c['note']) ?></small></td>
   <td><form class="del" method="post" onsubmit="return confirm('Obrisati kontakt?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="contacts"><input type="hidden" name="back" value="tab=contacts"><input type="hidden" name="del" value="<?= (int)$c['id'] ?>"><button class="x" aria-label="Obriši">×</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
+ <form method="post" id="rowGrp" hidden><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="ids"><input type="hidden" name="grpname"><input type="hidden" name="grpact"></form>
  <script>
  (()=>{const T=document.getElementById("cnT");if(!T)return;let g="";
+  const rg=(id,grp,act)=>{const f=document.getElementById("rowGrp");f.ids.value=id;f.grpname.value=grp;f.grpact.value=act;f.submit()};
+  T.addEventListener("click",e=>{const b=e.target.closest(".grm");if(b)rg(b.dataset.id,b.dataset.g,"rm")});
+  T.addEventListener("change",e=>{if(e.target.classList.contains("gadd")&&e.target.value)rg(e.target.dataset.id,e.target.value,"add")});
   const rows=()=>[...T.querySelectorAll("tr[data-g]")],vis=()=>rows().filter(r=>!r.hidden),sel=()=>[...T.querySelectorAll(".cn:checked")];
   const upd=()=>{const s=sel(),em=s.map(i=>i.value).join(","),N=document.getElementById("cnN");N.textContent=s.length;
    const gm=document.getElementById("cnGm"),ml=document.getElementById("cnMail");
    gm.href=s.length?"https://mail.google.com/mail/?view=cm&fs=1&bcc="+encodeURIComponent(em):"#";ml.href=s.length?"mailto:?bcc="+encodeURIComponent(em):"#";
    [gm,ml].forEach(a=>a.style.opacity=s.length?1:.45);const v=vis();document.getElementById("cnAll").checked=v.length>0&&v.every(r=>r.querySelector(".cn").checked)};
-  T.addEventListener("change",e=>{if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
+  T.addEventListener("change",e=>{if(e.target.classList.contains("gadd"))return;if(e.target.id==="cnAll")vis().forEach(r=>r.querySelector(".cn").checked=e.target.checked);upd()});
   document.querySelector(".cnf").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();g=a.dataset.g;
    document.querySelectorAll(".cnf a").forEach(x=>x.classList.toggle("on",x===a));rows().forEach(r=>r.hidden=g!==""&&!r.dataset.g.includes("|"+g+"|"));upd()});
   document.getElementById("cnGrp").addEventListener("submit",e=>{const s=sel();if(!s.length){e.preventDefault();alert("Prvo štikliraj kontakte.");return}document.getElementById("cnGrpIds").value=s.map(i=>i.dataset.id).join(",")});
