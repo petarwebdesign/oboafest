@@ -113,7 +113,7 @@ html.mnt #mnt{display:grid;min-height:100dvh;place-items:center;padding:max(28px
 #mnt::after{content:"";position:absolute;z-index:-1;width:min(70vw,560px);aspect-ratio:1;border-radius:50%;background:var(--red);right:-18%;top:-22%;opacity:.9}
 .mntin{max-width:560px;width:100%}
 .mntin img{display:block;height:84px;width:auto;margin:0 0 clamp(36px,7vh,64px)}
-:root[data-mode=dark] .mntin img{filter:invert(1)}
+
 .mntin h1{font-size:clamp(40px,8vw,72px);line-height:1;letter-spacing:-.035em;margin:0 0 22px}
 .mntin p{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 14px;max-width:44ch}
 .mntin .md{color:var(--ink);font-weight:600;font-size:20px;margin:28px 0 30px}
@@ -143,7 +143,7 @@ document.title=l==="sr"?"Oboa Fest — uskoro":"Oboa Fest — back soon"})();</s
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;line-height:1.05}
 .brand img{display:block;height:64px;width:auto;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
 footer .brand img{height:88px}
-@media(max-width:600px){.brand img{height:52px}}
+@media(max-width:600px){.brand img{height:62px}}
 .brand b{display:block;color:var(--redTxt);font-size:18px;letter-spacing:-.02em}
 .brand small{display:block;color:var(--redTxt);font-size:10.5px;letter-spacing:.06em;margin-top:2px}
 .nav{display:flex;gap:4px}
@@ -2670,7 +2670,7 @@ route();
 </script>
 
 <style>
-:root[data-mode=dark] .brand img{filter:invert(1)}
+
 :root[data-mode=dark] .tag.m,:root[data-mode=dark] .ptag.l,:root[data-mode=dark] .rev .role.s{background:#123321;color:#7FD6A0}
 :root[data-mode=dark] .tag.p,:root[data-mode=dark] .ptag.c{background:#3A2A0A;color:#F2C46B}
 :root[data-mode=dark] .ptag.t{background:#142640;color:#8DB7F5}
