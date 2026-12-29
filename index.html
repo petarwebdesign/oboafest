@@ -815,18 +815,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
  <div class="wrap ph"><div class="eyebrow">Donate</div><h1>Keep the concerts <span class="red">free.</span></h1><p>Your support pays mentors, travel, the hall and workshop materials — so every concert stays free for the audience.</p></div>
  <div class="wrap cols">
   <div>
-   <div class="goal">
+   <div class="goal" hidden>
     <div class="gtop"><span class="gst" id="gState" data-dyn></span><span id="gDon" data-dyn></span></div>
     <div class="sum" id="raised" data-dyn>0 RSD</div>
     <div class="of" id="gOf" data-dyn></div>
     <div class="bar" role="progressbar" aria-label="Donation progress" aria-valuemin="0" aria-valuemax="100" id="bar"><i></i></div>
     <div class="of" id="pct" data-dyn></div>
    </div>
-   <p class="note" style="margin-top:10px" id="gNext" data-dyn></p>
+   <p class="note" style="margin-top:10px" id="gNext" data-dyn hidden></p>
 
-   <h3 style="margin-top:36px">Choose an amount</h3>
-   <div class="amounts" id="amounts" data-dyn></div>
-   <div><label for="customAmt">Or enter your own amount (RSD)</label><input id="customAmt" type="number" inputmode="numeric" min="100" step="100" placeholder="e.g. 3000"></div>
+   <h3 style="margin-top:36px" hidden>Choose an amount</h3>
+   <div class="amounts" id="amounts" data-dyn hidden></div>
+   <div hidden><label for="customAmt">Or enter your own amount (RSD)</label><input id="customAmt" type="number" inputmode="numeric" min="100" step="100" placeholder="e.g. 3000"></div>
+   <h3>Payment details</h3>
    <dl class="dl pay" id="pay" data-dyn></dl>
 
    <div class="ips">
@@ -839,13 +840,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
    <ul class="budget" id="budget" data-dyn></ul>
   </div>
   <aside>
-   <div class="panel">
+   <div class="panel" hidden>
     <h3 style="margin-bottom:4px">Donors</h3>
     <p class="muted" style="margin:0 0 6px;font-size:14px" id="donHead" data-dyn></p>
     <ul class="dons" id="donors" data-dyn></ul>
     <a class="link" href="#partners">See all sponsors and friends</a>
    </div>
-   <div class="panel" style="margin-top:16px">
+   <div class="panel">
     <h3 style="margin-bottom:10px">More ways to help</h3>
     <ul class="help">
      <li><b>Donate</b><span>Every gift brings the festival a step closer.</span></li>
@@ -2468,7 +2469,7 @@ const AM=[1000,2500,5000,10000];let amt=2500;
 $("#amounts").innerHTML=AM.map(a=>`<button type="button" data-a="${a}" aria-pressed="${a===amt}">${rsd(a)}</button>`).join("");
 function renderPay(){
  const sr=lang==="sr", P=u().pay, acc=sr?BANK.accountSr:BANK.account;
- const rows=[[P[0],sr?BANK.recipientSr:BANK.recipient],[P[1],acc],[P[2],rsd(amt)],[P[3],sr?BANK.purposeSr:BANK.purpose],[P[4],BANK.model+" / "+new Date().getFullYear()]];
+ const rows=[[P[0],sr?BANK.recipientSr:BANK.recipient],[P[1],acc],[P[3],sr?BANK.purposeSr:BANK.purpose],[P[4],BANK.model+" / "+new Date().getFullYear()]];
  $("#pay").innerHTML=rows.map(([k,v],i)=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}${i===1?` <button class="btn line copy" type="button" data-copy="#${esc(acc)}">${esc(u().copy)}</button>`:""}</dd></div>`).join("");
 }
 function renderDonors(){
