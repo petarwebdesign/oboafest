@@ -80,7 +80,7 @@ if ($code && $form === 'masterclass') {
 $elang = (($_POST['lang'] ?? 'sr') === 'sr') ? 'sr' : 'en';
 $LABELS = ['name' => 'Ime i prezime', 'email' => 'Imejl', 'phone' => 'Telefon', 'country' => 'Zemlja / grad', 'dob' => 'Datum rođenja',
   'level' => 'Nivo', 'role' => 'Učešće', 'school' => 'Škola / fakultet', 'teacher' => 'Profesor', 'repertoire' => 'Repertoar',
-  'message' => 'Poruka', 'topic' => 'Tema', 'subject' => 'Naslov', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
+  'message' => 'Poruka', 'topic' => 'Tema', 'accompanist' => 'Potreban korepetitor', 'subject' => 'Naslov', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
 $FORMNAME = ['masterclass' => 'Nova prijava za masterklas', 'contact' => 'Nova poruka sa sajta', 'newsletter' => 'Nova prijava na novosti', 'volunteer' => 'Novi volonter'];
 $skip = ['lang', 'consent', '_subject', 'website', 'form'];
 

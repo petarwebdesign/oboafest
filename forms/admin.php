@@ -315,7 +315,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $unsent = count(array_filter($msgs, fn($m) => !$m['sent']));
   $LAB = ['phone' => 'Telefon', 'country' => 'Zemlja / grad', 'dob' => 'Datum rođenja', 'level' => 'Nivo', 'role' => 'Učešće', 'school' => 'Škola / fakultet',
     'teacher' => 'Profesor', 'repertoire' => 'Repertoar', 'message' => 'Poruka', 'pianist' => 'Pijanista', 'need_pianist' => 'Treba pijanista', 'instrument' => 'Instrument',
-    'lang' => 'Jezik', 'topic' => 'Tema', 'days' => 'Dani', 'help' => 'Pomoć', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
+    'lang' => 'Jezik', 'topic' => 'Tema', 'accompanist' => 'Potreban korepetitor', 'days' => 'Dani', 'help' => 'Pomoć', 'skills' => 'Može da pomogne', 'availability' => 'Dostupnost'];
   $T = fn($t, $label, $n = null, $warn = false) => '<a href="?tab=' . $t . '"' . ($tab === $t ? ' class="on"' : '') . '>' . $label
      . ($n !== null ? '<span class="n">' . $n . '</span>' : '') . ($warn ? ' <span class="warn">●</span>' : '') . '</a>';
 ?>
@@ -397,7 +397,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <?php foreach ($msgs as $m): $d = json_decode($m['data'], true) ?: []; ?>
   <tr><td><small><?= h(fdate($m['created'], true)) ?></small><br><span class="pill"><?= h($FN[$m['form']] ?? $m['form']) ?></span></td>
    <td><b><?= h($m['name']) ?></b><br><a href="mailto:<?= h($m['email']) ?>?subject=<?= rawurlencode('Re: ' . ($d['topic'] ?? 'Oboa Fest')) ?>"><?= h($m['email']) ?></a></td>
-   <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
+   <td><?= !empty($d['topic']) ? '<b>' . h($d['topic']) . '</b><br>' : '' ?><?= !empty($d['accompanist']) ? 'Korepetitor: <b>' . h($d['accompanist'] === 'Yes' ? 'Da' : ($d['accompanist'] === 'No' ? 'Ne' : $d['accompanist'])) . '</b><br>' : '' ?><?= nl2br(h($d['message'] ?? '')) ?></td>
    <td class="hide-s"><?= $m['sent'] ? '<span class="pill s-selected">poslat</span>' : '<span class="pill" style="background:#FDE7E4;color:#B3261E">nije poslat</span>' ?><form class="del" method="post" onsubmit="return confirm('Obrisati trajno? Rezervna kopija se pravi automatski.')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="msgs"><input type="hidden" name="del" value="<?= (int)$m['id'] ?>"><input type="hidden" name="back" value="<?= h('tab=msgs') ?>"><button class="x" title="Obriši">Obriši</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
 
