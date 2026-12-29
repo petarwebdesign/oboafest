@@ -167,7 +167,7 @@ if ($in && $_SERVER['REQUEST_METHOD'] === 'POST' && hash_equals($_SESSION['csrf'
       elseif ($u !== '') $back++;      // unsubscribed earlier: not added again
       else $old++;
     }
-    $_SESSION['flash'] = "Dodato $new novih adresa ($l)." . ($old ? " Već na listi: $old." : '') . ($back ? " Nije dodato $back — te adrese su se ranije odjavile." : '');
+    $_SESSION['flash'] = "Na listu za obaveštenja dodato $new novih adresa ($l)." . ($old ? " Već na listi: $old." : '') . ($back ? " Nije dodato $back — te adrese su se ranije odjavile." : '');
     header('Location: admin.php?tab=news'); exit;
   }
   if (isset($_POST['news'], $_POST['c']) && isset(news_defaults()[$_POST['c']])) {
@@ -295,7 +295,9 @@ a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
 .right .card{padding:14px 16px}.right h3{margin:0 0 8px;font-size:14px}
 .right form.srch{display:grid;gap:8px}.right input[type=search]{min-width:0;width:100%}
 .chips,.bnav{display:none}
-.cnf{gap:6px}.cnf a{font-size:13.5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#111;text-decoration:none}.cnf a.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.addc summary{cursor:pointer;font-weight:700;font-size:16px}.addc[open] summary{margin-bottom:4px}
+.seg{display:inline-flex;gap:4px;padding:4px;background:#E9E9E9;border-radius:999px;margin:0 0 14px}.seg a{padding:7px 14px;border-radius:999px;color:#333;text-decoration:none;font-weight:600;font-size:14px}.seg a span{opacity:.55;font-weight:500;margin-left:2px}.seg a.on{background:#fff;color:#0A0A0A;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.cnf{gap:6px}.cnf a{font-size:13.5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#111;text-decoration:none}.cnf{margin-top:16px!important}.cnf a.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
 .kpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
 .days{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:10px}.days>div{flex:1;height:150px;position:relative;padding:0;border:0;background:none}
@@ -375,7 +377,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $tab = in_array($_GET['tab'] ?? '', ['apps','msgs','news','contacts','vols','stats','settings'], true) ? $_GET['tab'] : 'apps';
   $subs = []; try { subscribers_import(); $subs = db()->query('SELECT rowid AS rid, * FROM subscribers ORDER BY created DESC')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $active = array_values(array_filter($subs, fn($r) => $r['unsub'] === ''));
-  $cons = []; try { $cons = db()->query('SELECT * FROM contacts ORDER BY grp COLLATE NOCASE, name COLLATE NOCASE')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+  $cons = []; try { $cons = db()->query('SELECT * FROM contacts ORDER BY (name=""), name COLLATE NOCASE, email')->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
   $grps = []; foreach ($cons as $c) foreach (explode(',', (string)$c['grp']) as $g) if (($g = trim($g)) !== '') $grps[$g] = ($grps[$g] ?? 0) + 1;
   ksort($grps, SORT_NATURAL | SORT_FLAG_CASE);
   $dir = __DIR__ . '/data';
@@ -412,7 +414,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 ?>
 <div class="app">
 <aside class="side"><div class="brand">Oboa Fest · admin</div>
- <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . $T('news', 'Novosti', count($active)) . $T('contacts', 'Kontakti', count($cons)) . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
+ <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . '<a href="?tab=contacts"' . (in_array($tab, ['contacts', 'news'], true) ? ' class="on"' : '') . '>Mejlovi<span class="n">' . count($cons) . '</span></a>' . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
  <?php if ($tab === 'apps') { ?><div><div class="lab">Status</div><div class="flt"><?= $filters ?></div></div><?php } ?>
  <a class="out" href="?logout">Odjava</a>
 </aside>
@@ -437,11 +439,9 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Grupa</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Izabrane kontakte dodaj u grupu ili ih skloni iz nje. Nova grupa nastaje čim upišeš ime.</p>
   <form method="post" id="cnGrp"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="ids" id="cnGrpIds">
    <div style="display:grid;gap:8px"><input name="grpname" list="cnGrps" placeholder="Naziv grupe" required><button class="ghost" name="grpact" value="add">Dodaj u grupu</button><button class="ghost" name="grpact" value="rm">Skloni iz grupe</button></div></form></div>
- <div class="card"><h3>U Novosti</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane kontakte na listu za Novosti. Samo one koji su pristali da dobijaju vesti festivala.</p>
+ <div class="card"><h3>Lista za obaveštenja</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane na listu koja dobija mejl kad se otvore prijave. Samo one koji su na to pristali.</p>
   <form method="post" id="cnNews"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="addsubs" id="cnNewsList">
-   <div style="display:grid;gap:8px"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button class="ghost" type="submit">Dodaj izabrane u Novosti</button></div></form></div>
- <div class="card"><h3>Iz prijava</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Dodaj izabrane polaznike kao kontakte.</p>
-  <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button class="ghost" name="importapps" value="1">Dodaj polaznike</button></form></div>
+   <div style="display:grid;gap:8px"><select name="l"><option value="sr">šalji im na srpskom</option><option value="en">šalji im na engleskom</option></select><button class="ghost" type="submit">Dodaj na listu</button></div></form></div>
  <?php } elseif ($tab === 'stats') { ?>
  <div class="card"><h3>O brojkama</h3><p class="mut" style="margin:0;font-size:14px">Bez kolačića i bez IP adresa. „Posetioci“ su procena: ista osoba na dva uređaja broji se dvaput. Botovi i Lighthouse se ne broje.</p></div>
  <?php } elseif ($tab === 'msgs') { ?>
@@ -478,7 +478,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  </table><?php endif; ?>
 
 <?php elseif ($tab === 'msgs'):
-  $FN = ['contact' => 'Poruka', 'newsletter' => 'Novosti', 'survey' => 'Anketa mentora', 'arrival' => 'Pre dolaska']; ?>
+  $FN = ['contact' => 'Poruka', 'newsletter' => 'Lista za obaveštenja', 'survey' => 'Anketa mentora', 'arrival' => 'Pre dolaska']; ?>
  <div class="head"><h1>Poruke sa sajta</h1><span class="mut">Poslednjih <?= count($msgs) ?><?= $unsent ? ' · mejl timu nije poslat za ' . $unsent : '' ?></span></div>
  <?php if (!$msgs): ?><div class="card empty">Još nema poruka.</div><?php else: ?>
  <table><tr><th>Datum</th><th>Od</th><th>Poruka</th><th class="hide-s">Mejl timu</th></tr>
@@ -492,7 +492,9 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 <?php elseif ($tab === 'news'):
   $sentC = []; foreach (db()->query('SELECT campaign, SUM(ok=1) n, MAX(at) last, SUM(ok=0) bad FROM news_sent GROUP BY campaign') as $r) $sentC[$r['campaign']] = $r;
   $go = isset(news_defaults()[$_GET['go'] ?? '']) ? $_GET['go'] : ''; ?>
- <div class="head"><h1>Novosti</h1><span class="mut">dva mejla za listu „Saznaj kad se otvore prijave“</span></div>
+ <div class="head"><h1>Mejlovi</h1></div>
+ <div class="seg"><a href="?tab=contacts">Adresar <span><?= count($cons) ?></span></a><a href="?tab=news" class="on">Lista za obaveštenja <span><?= count($active) ?></span></a></div>
+ <p class="mut" style="margin:-4px 0 16px">Ljudi koji su na sajtu ostavili adresu da saznaju kad se otvore prijave. Njima ide jedan od dva gotova mejla, jednim klikom.</p>
  <?php if ($go): ?><form method="post" id="goOn" class="card"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="news" value="send"><input type="hidden" name="c" value="<?= h($go) ?>"><b>Slanje se nastavlja…</b> <span class="mut">Ne zatvaraj stranicu.</span> <a href="?tab=news">Zaustavi</a></form>
  <script>setTimeout(()=>document.getElementById("goOn").submit(),1500)</script><?php endif; ?>
  <?php foreach (news_defaults() as $c => $def): $sc = $sentC[$c] ?? null; ?>
@@ -513,7 +515,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
    <button<?= $active ? '' : ' disabled' ?>>Pošalji svima (<?= count($active) ?>)</button></form>
  </div>
  <?php endforeach; ?>
- <div class="card set news"><h2>Dodaj adrese</h2>
+ <div class="card set news"><h2>Dodaj adrese na listu</h2>
   <p class="mut" style="margin:0 0 10px">Nalepi adrese u bilo kom obliku — kolona iz Excela, spisak iz Gmaila („Ime &lt;adresa&gt;“), odvojene zarezom ili u redovima. Dodaj samo ljude koji su pristali da dobijaju vesti festivala (npr. raniji polaznici, saradnici). Ko se odjavio, ne dodaje se ponovo.</p>
   <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
    <textarea name="addsubs" rows="5" required placeholder="ana@primer.com&#10;Marko Marković &lt;marko@primer.rs&gt;"></textarea>
@@ -527,22 +529,27 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <?php endforeach; ?></table><?php endif; ?>
 
 <?php elseif ($tab === 'contacts'): ?>
- <div class="head"><h1>Kontakti</h1></div>
- <div class="card set"><h2>Dodaj kontakte</h2>
+ <div class="head"><h1>Mejlovi</h1></div>
+ <div class="seg"><a href="?tab=contacts" class="on">Adresar <span><?= count($cons) ?></span></a><a href="?tab=news">Lista za obaveštenja <span><?= count($active) ?></span></a></div>
+ <p class="mut" style="margin:-4px 0 16px">Tvoj adresar. Štikliraj kome pišeš, pa desno otvori mejl u Gmailu — adrese idu u Bcc.</p>
+ <details class="card set addc"<?= $cons ? '' : ' open' ?>><summary>+ Dodaj kontakte</summary>
+  <h3 style="margin:14px 0 6px">Upiši ili nalepi</h3>
   <p class="mut" style="margin:0 0 10px">Jedna osoba u redu: „Ime Prezime &lt;adresa&gt;“, „Ime Prezime, adresa“ ili samo adresa. Može i nalepljena kolona iz Excela ili spisak iz Gmaila.</p>
   <form method="post" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
    <textarea name="addcontacts" rows="4" required placeholder="Ana Anić &lt;ana@primer.com&gt;&#10;Marko Marković, marko@primer.rs"></textarea>
    <div class="row"><input name="grp" list="cnGrps" placeholder="Grupa (npr. Mentori, Mediji, Partneri)" style="flex:1"><input name="note" placeholder="Napomena (nije obavezno)" style="flex:1"><button>Sačuvaj</button></div>
-   <datalist id="cnGrps"><?php foreach (array_keys($grps) as $g) echo '<option value="' . h($g) . '">'; ?></datalist></form></div>
- <div class="card set"><h2>Uvezi iz fajla</h2>
+   <datalist id="cnGrps"><?php foreach (array_keys($grps) as $g) echo '<option value="' . h($g) . '">'; ?></datalist></form>
+  <h3 style="margin:22px 0 6px">Uvezi iz fajla</h3>
   <p class="mut" style="margin:0 0 10px">CSV izvezen iz Google kontakata (contacts.google.com → Izvezi → Google CSV) ili iz Outlooka. Oznake (labels) iz Google-a postaju grupe, a firma i telefon idu u napomenu. Adrese koje već postoje se ne dupliraju.</p>
   <form method="post" enctype="multipart/form-data" class="nf"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
-   <div class="row"><input type="file" name="csv" accept=".csv,text/csv" required style="flex:1"><input name="grp" list="cnGrps" placeholder="Dodaj im i grupu (nije obavezno)" style="flex:1"><button name="importcsv" value="1">Uvezi</button></div></form></div>
+   <div class="row"><input type="file" name="csv" accept=".csv,text/csv" required style="flex:1"><input name="grp" list="cnGrps" placeholder="Dodaj im i grupu (nije obavezno)" style="flex:1"><button name="importcsv" value="1">Uvezi</button></div></form>
+  <h3 style="margin:22px 0 6px">Iz prijava</h3><form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><span class="mut" style="font-size:14px;margin-right:10px">Izabrani polaznici masterklasa, u grupu „Polaznici <?= date('Y') ?>“.</span><button class="ghost" name="importapps" value="1">Dodaj polaznike</button></form>
+ </details>
  <?php if (!$cons): ?><div class="card empty">Još nema kontakata.</div><?php else: ?>
  <div class="chips cnf" style="display:flex;flex-wrap:wrap;margin:22px 0 10px"><a href="#" class="on" data-g="">Svi (<?= count($cons) ?>)</a><?php foreach ($grps as $g => $k) echo '<a href="#" data-g="' . h($g) . '">' . h($g) . ' (' . $k . ')</a>'; ?></div>
  <table id="cnT"><tr><th style="width:34px"><input type="checkbox" id="cnAll" aria-label="Izaberi sve prikazane"></th><th>Ime i imejl</th><th>Grupa</th><th>Napomena</th><th></th></tr>
  <?php foreach ($cons as $c): ?>
-  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" data-id="<?= (int)$c['id'] ?>" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><b><?= h($c['name']) ?></b><br><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
+  <tr data-g="<?= h('|' . implode('|', array_map('trim', explode(',', (string)$c['grp']))) . '|') ?>"><td><input type="checkbox" class="cn" data-id="<?= (int)$c['id'] ?>" value="<?= h($c['email']) ?>" data-n="<?= h($c['name']) ?>" aria-label="<?= h($c['name'] ?: $c['email']) ?>"></td><td><?= $c['name'] !== '' ? '<b>' . h($c['name']) . '</b><br>' : '' ?><?= h($c['email']) ?></td><td><?= h($c['grp']) ?></td><td><small><?= h($c['note']) ?></small></td>
   <td><form class="del" method="post" onsubmit="return confirm('Obrisati kontakt?')"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="kind" value="contacts"><input type="hidden" name="back" value="tab=contacts"><input type="hidden" name="del" value="<?= (int)$c['id'] ?>"><button class="x" aria-label="Obriši">×</button></form></td></tr>
  <?php endforeach; ?></table><?php endif; ?>
  <script>
@@ -648,5 +655,5 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 <?php endif; ?>
 </main>
 </div>
-<nav class="bnav"><?= $B('apps', '✎', 'Prijave', count($apps)) . $B('msgs', '✉', 'Poruke', count($msgs) ?: null) . $B('news', '✦', 'Novosti') . $B('contacts', '☰', 'Kontakti') . $B('vols', '♥', 'Volont.') . $B('stats', '▦', 'Posete') . $B('settings', '⚙', 'Podeš.') ?></nav>
+<nav class="bnav"><?= $B('apps', '♪', 'Prijave', count($apps)) . $B('msgs', '✎', 'Poruke', count($msgs) ?: null) . '<a href="?tab=contacts"' . (in_array($tab, ['contacts', 'news'], true) ? ' class="on"' : '') . '><b>✉</b>Mejlovi</a>' . $B('vols', '♥', 'Volont.') . $B('stats', '▦', 'Posete') . $B('settings', '⚙', 'Podeš.') ?></nav>
 <?php endif; ?></body></html>
