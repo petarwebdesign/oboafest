@@ -64,7 +64,7 @@ function setting_set(string $k, string $v): void {
 /* Status labels. 'deposit' now means the fee is paid (there is no separate deposit any more). */
 function statuses(): array {
   $s = STATUSES;
-  $s['deposit'] = ['en' => 'Payment received — place confirmed', 'sr' => 'Uplata je primljena — mesto je potvrđeno'];
+  $s['deposit'] = ['en' => 'Place confirmed', 'sr' => 'Mesto je potvrđeno'];
   return $s;
 }
 

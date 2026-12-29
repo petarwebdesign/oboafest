@@ -24,11 +24,11 @@ function status_mail(array $app, string $status, string $note): bool {
   $T = $L === 'sr' ? [
     'subj' => 'Masterklas Oboa Fest 10 — ' . $label, 'h1' => 'Novost o tvojoj prijavi', 'hi' => 'Zdravo ', 'intro' => 'status tvoje prijave za masterklas Oboa Fest 10 je promenjen:',
     'st' => 'Novi status', 'note' => 'Poruka organizatora', 'btn' => 'Pogledaj status prijave', 'q' => 'Imaš pitanje? Samo odgovori na ovaj mejl.', 'bye' => 'Pozdrav,<br><b>Oboa Fest tim</b>',
-    'extra' => ['selected' => 'Čestitamo! Podaci za uplatu kotizacije su na strani Masterklas — uplata najkasnije dve nedelje pred početak ili u gotovini prvog dana.', 'deposit' => 'Hvala, uplata je evidentirana i mesto ti je potvrđeno. Raspored časova stiže pre festivala.', 'waitlist' => 'Javićemo ti se odmah ako se oslobodi mesto.', 'declined' => 'Hvala ti na prijavi — nadamo se da se vidimo na koncertima festivala, ulaz je slobodan.']
+    'extra' => ['selected' => 'Čestitamo! Sve detalje za masterklas šaljemo ti mejlom pre festivala.', 'deposit' => 'Hvala, mesto ti je potvrđeno. Raspored časova stiže pre festivala.', 'waitlist' => 'Javićemo ti se odmah ako se oslobodi mesto.', 'declined' => 'Hvala ti na prijavi — nadamo se da se vidimo na koncertima festivala, ulaz je slobodan.']
   ] : [
     'subj' => 'Oboa Fest 10 masterclass — ' . $label, 'h1' => 'An update on your application', 'hi' => 'Hello ', 'intro' => 'the status of your application for the Oboa Fest 10 masterclass has changed:',
     'st' => 'New status', 'note' => 'Message from the organisers', 'btn' => 'View application status', 'q' => 'Any questions? Just reply to this email.', 'bye' => 'Best regards,<br><b>The Oboa Fest team</b>',
-    'extra' => ['selected' => 'Congratulations! Payment details for the fee are on the Masterclass page — pay no later than two weeks before the start, or in cash on the first day.', 'deposit' => 'Thank you, your payment is recorded and your place is confirmed. The lesson schedule will follow before the festival.', 'waitlist' => 'We will let you know straight away if a place becomes free.', 'declined' => 'Thank you for applying — we hope to see you at the festival concerts, admission is free.']
+    'extra' => ['selected' => 'Congratulations! We will email you all the masterclass details before the festival.', 'deposit' => 'Thank you, your place is confirmed. The lesson schedule will follow before the festival.', 'waitlist' => 'We will let you know straight away if a place becomes free.', 'declined' => 'Thank you for applying — we hope to see you at the festival concerts, admission is free.']
   ];
   $extra = $T['extra'][$status] ?? '';
   $txt = $T['hi'] . $first . ",\n\n" . $T['intro'] . "\n\n" . $label . "\n\n" . ($extra ? $extra . "\n\n" : '') . ($note !== '' ? $T['note'] . ":\n" . $note . "\n\n" : '')
@@ -293,7 +293,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 
 <?php else:
   $S = statuses();
-  $SHORT = ['received' => 'Nove / primljene', 'selected' => 'Izabrani', 'deposit' => 'Uplatili', 'waitlist' => 'Lista čekanja', 'declined' => 'Nisu izabrani'];
+  $SHORT = ['received' => 'Nove / primljene', 'selected' => 'Izabrani', 'deposit' => 'Potvrđeni', 'waitlist' => 'Lista čekanja', 'declined' => 'Nisu izabrani'];
   $ORDER = array_values(array_unique(array_merge(array_intersect(array_keys($SHORT), array_keys($S)), array_keys($S))));
   $apps = db()->query('SELECT * FROM applications ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
   $vols = db()->query('SELECT * FROM volunteers ORDER BY id DESC')->fetchAll(PDO::FETCH_ASSOC);
@@ -345,7 +345,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
  <div class="card"><h3>Pretraga</h3><form class="srch" method="get"><input type="hidden" name="tab" value="apps"><?php if ($st) echo '<input type="hidden" name="st" value="' . h($st) . '">'; ?>
   <input type="search" name="q" value="<?= h($q) ?>" placeholder="Ime, imejl, kod, zemlja…"><button class="ghost" type="submit">Traži</button></form></div>
  <div class="card pub<?= $pub ? ' on' : '' ?>" style="display:block"><h3>Lista izabranih na sajtu</h3>
-  <p style="margin:0 0 10px"><b><?= $pub ? 'Objavljena' : 'Nije objavljena' ?></b> · <?= $nSel ?> polaznika<br><small>Ime i grad/zemlja polaznika sa statusom „Izabran/a“ ili „Uplata je primljena“, na strani Masterklas.</small></p>
+  <p style="margin:0 0 10px"><b><?= $pub ? 'Objavljena' : 'Nije objavljena' ?></b> · <?= $nSel ?> polaznika<br><small>Ime i grad/zemlja polaznika sa statusom „Izabran/a“ ili „Mesto je potvrđena“, na strani Masterklas.</small></p>
   <form method="post"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="publish" value="<?= $pub ? '0' : '1' ?>">
    <button<?= $pub ? ' class="ghost"' : '' ?>><?= $pub ? 'Skloni listu' : 'Objavi listu' ?></button></form></div>
  <div class="card"><h3>Izvoz</h3><a class="btn2" href="?csv=applications">Preuzmi CSV (Excel)</a></div>
