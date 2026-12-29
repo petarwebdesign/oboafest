@@ -294,7 +294,7 @@ if ($in && isset($_GET['csv'])) {
   exit;
 }
 ?><!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Oboa Fest — admin</title>
+<meta name="robots" content="noindex"><title>Oboa Fest — admin</title><link rel="icon" href="../img/logo-round-256.webp?v=2" type="image/webp"><link rel="apple-touch-icon" href="../img/logo-round.png?v=2">
 <style>
 :root{--red:#D1431A;--line:#E4E4E4;--mut:#666}
 *{box-sizing:border-box}
@@ -302,7 +302,8 @@ body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;backgr
 a{color:#C2410C}h1{font-size:24px;margin:0}h2{font-size:19px;margin:0}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;grid-template-areas:"side main right";min-height:100vh}
 .side{grid-area:side;background:#0A0A0A;color:#F5F5F5;padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:18px}
-.side .brand{font-size:16px;font-weight:700;padding:0 10px}
+.side .brand{font-size:16px;font-weight:700;padding:0 10px;display:flex;align-items:center;gap:10px}.side .brand img{width:40px;height:40px;flex:none}.side .brand small{display:block;font-weight:500;font-size:12px;color:#8A8A8A}
+.llogo{display:block;width:96px;height:96px;margin:0 auto 10px;border-radius:50%;box-shadow:0 0 0 1px #E4E4E4}
 .side nav,.side .flt{display:grid;gap:2px}
 .side a{display:flex;justify-content:space-between;align-items:center;color:#CFCFCF;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;font-size:14.5px}
 .side a:hover{background:#1E1E1E}.side a.on{background:#F5F5F5;color:#0A0A0A}
@@ -386,7 +387,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
 @media(max-width:760px){.hide-s{display:none}}
 </style></head><body>
 <?php if (!$in): ?>
-<form class="login" method="post"><h1>Oboa Fest</h1><label>Lozinka<input type="password" name="password" autofocus required></label><button>Uđi</button></form>
+<form class="login" method="post"><img class="llogo" src="../img/logo-round-256.webp?v=2" alt="" width="96" height="96"><h1 style="text-align:center;margin-bottom:6px">Oboa Fest admin</h1><label>Lozinka<input type="password" name="password" autofocus required></label><button>Uđi</button></form>
 
 <?php else:
   $S = statuses();
@@ -436,7 +437,7 @@ pre{white-space:pre-wrap;font-size:12px;background:#FAFAFA;border:1px solid var(
   $B = fn($t, $icon, $label, $n = null) => '<a href="?tab=' . $t . '"' . ($tab === $t ? ' class="on"' : '') . '><b>' . $icon . '</b>' . $label . ($n ? ' ' . $n : '') . '</a>';
 ?>
 <div class="app">
-<aside class="side"><div class="brand">Oboa Fest · admin</div>
+<aside class="side"><div class="brand"><img src="../img/logo-round-256.webp?v=2" alt="" width="40" height="40"><span>Oboa Fest<small>admin</small></span></div>
  <nav><?= $T('apps', 'Prijave', count($apps)) . $T('msgs', 'Poruke', count($msgs), $unsent > 0) . '<a href="?tab=contacts"' . (in_array($tab, ['contacts', 'news'], true) ? ' class="on"' : '') . '>Mejlovi<span class="n">' . count($cons) . '</span></a>' . $T('vols', 'Volonteri', count($vols)) . $T('stats', 'Posete') . $T('settings', 'Podešavanja', null, $bad) ?></nav>
  <?php if ($tab === 'apps') { ?><div><div class="lab">Status</div><div class="flt"><?= $filters ?></div></div><?php } ?>
  <a class="out" href="?logout">Odjava</a>
