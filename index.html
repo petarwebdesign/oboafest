@@ -620,7 +620,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
  <div class="wrap ph mcph"><div class="sketch" aria-hidden="true"></div><div class="eyebrow">Masterclass 2027</div><h1>Apply for the <span class="red">masterclass.</span></h1><p>Oboa Fest 10. Fill in the form once; your draft stays on this device until you send it.</p></div>
 
  <style>
- .mentor{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:clamp(22px,3.6vw,40px);display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,48px);align-items:stretch}
+ .mentor{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:clamp(22px,3.6vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:stretch}
  .mentor .lbl{color:var(--yel);font-size:14px;margin-bottom:8px}
  .mentor h2{color:var(--ink);font-size:clamp(30px,3.6vw,44px)}
  .mentor .sub{color:rgb(var(--inkc)/.72);margin:10px 0 0;font-size:16px}
@@ -629,7 +629,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
  .mphoto{position:relative;flex:none;width:clamp(110px,11vw,160px);aspect-ratio:1;border-radius:50%;background:var(--soft);border:1px solid var(--line);box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--red);display:grid;place-items:center;overflow:hidden}
  .mphoto span{font-size:clamp(32px,3.4vw,48px);font-weight:700;letter-spacing:-.03em;color:var(--muted)}
  .mphoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
- .mfacts{display:flex;flex-direction:column;justify-content:center;gap:14px}
+ .mfacts{display:flex;flex-direction:column;justify-content:center;gap:14px;grid-column:1/-1;padding-top:clamp(20px,3vw,32px);border-top:1px solid rgb(var(--inkc)/.1)}
+ .mfacts .facts4{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mguest{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,2.4vw,28px)}
+ .mg{display:flex;gap:20px;align-items:flex-start}.mg h3{color:var(--ink);font-size:clamp(22px,2.2vw,28px)}.mg .mbio{margin-top:8px}
+ .mg.mk{padding-top:clamp(18px,2.4vw,28px);border-top:1px solid rgb(var(--inkc)/.1)}
+ .mphoto.sm{width:clamp(84px,8vw,112px);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--yel)}
+ .mkmark{flex:none;width:clamp(84px,8vw,112px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--card);font:italic 600 clamp(20px,2vw,26px)/1 Georgia,serif;letter-spacing:.01em}
  .facts4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
  .facts4 div{background:rgb(var(--inkc)/.06);border:1px solid rgb(var(--inkc)/.08);border-radius:14px;padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:128px}
  .facts4 b{display:flex;align-items:baseline;gap:6px;font-size:clamp(38px,4.6vw,56px);line-height:1;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
@@ -644,11 +650,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-off
  .prize{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:clamp(22px,3vw,30px)}
  .prize h3{color:var(--ink);font-size:21px;margin-bottom:8px}.prize p{margin:0;color:rgb(var(--inkc)/.9);font-size:15.5px}
  @media(max-width:900px){.mentor,.incl{grid-template-columns:1fr}.mwho{flex-direction:row;align-items:center;border-right:0;padding-right:0;border-bottom:1px solid rgb(var(--inkc)/.1);padding-bottom:22px}}
- @media(max-width:520px){.mwho{flex-direction:column;align-items:flex-start}.facts4 div{min-height:112px}.facts4 b{font-size:36px}}
+ @media(max-width:900px){.mfacts .facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:520px){.mg{flex-direction:column}.mwho{flex-direction:column;align-items:flex-start}.facts4 div{min-height:112px}.facts4 b{font-size:36px}}
  </style>
  <div class="wrap" style="padding-bottom:clamp(36px,5vw,64px)">
   <div class="mentor">
    <div class="mwho" id="mcWho" data-dyn></div>
+   <div class="mguest" id="mcGuest" data-dyn></div>
    <div class="mfacts">
     <div class="facts4">
      <div><b>10</b><span>places for active participants</span></div>
@@ -2128,7 +2136,13 @@ const MC_2027 = {
   bio:"Born in Mulhouse in 1989, he studied with David Walter at the Paris Conservatoire. At eighteen he became principal oboe of the SWR Symphony Orchestra, and later held the same chair in the Budapest Festival Orchestra and the Leipzig Gewandhaus. Since 2020 he has been principal oboe of The Philadelphia Orchestra. He teaches at the Curtis Institute of Music and is a visiting artist at the RNCM and the Royal College of Music."},
  sr:{inst:"Solo oboa", orch:"Filadelfijski orkestar · Kamerni orkestar Evrope",
   bio:"Rođen je 1989. u Mulhuzu, a studirao je kod Davida Valtera na Pariskom konzervatorijumu. Sa osamnaest godina postao je solo oboista Simfonijskog orkestra SWR, a zatim i Budimpeštanskog festivalskog orkestra i lajpciškog Gevandhausa. Od 2020. je solo oboista Filadelfijskog orkestra. Predaje na Institutu Kertis i gostujući je umetnik na RNCM-u i Kraljevskom koledžu za muziku u Londonu."},
- reed:""          // e.g. "Lorenzo Masala" — reed-making workshop leader
+ reed:"Lorenzo Masala", reedSrWith:"Lorencom Masalom", reedPhoto:"img/mentors/masala.jpg",
+ reedEn:"Reed-making workshop and power training", reedSr:"Radionica pravljenja piskova i „power training“",
+ reedTextEn:"Lorenzo leads the reed-making workshop: from cane to a finished reed, with individual advice for every participant.",
+ reedTextSr:"Lorenco vodi radionicu pravljenja piskova: od trske do gotovog piska, uz savete za svakog polaznika.",
+ maker:"F. Lorée, Paris", makerSr:"F. Lorée, Pariz",
+ makerEn:"Instrument exhibition: try the latest Lorée oboes and cors anglais during the festival.",
+ makerSrText:"Izložba instrumenata: tokom festivala možeš da isprobaš najnovije Lorée oboe i engleske rogove."
 };
 const PROGRAM_DRAFT = true;
 const PROGRAM_2027 = [
@@ -2175,7 +2189,9 @@ function renderMcMentor(){
   ?`<div class="mphoto"><span aria-hidden="true">${esc(initials(M.mentor))}</span><img src="${esc(M.photo)}" alt="${esc(M.mentor)}" width="160" height="160" loading="lazy" onerror="this.remove()"></div><div><div class="lbl">${sr?"Mentor 2027":"Mentor 2027"}</div><h2>${esc(sr&&M.srName?M.srName:M.mentor)}</h2><p class="sub"><span>${esc(x.inst)}</span>${x.orch?"<br><span>"+esc(x.orch)+"</span>":""}</p>${x.bio?`<p class="mbio">${esc(x.bio)}</p>`:""}</div>`
   :`<div class="mphoto"><span aria-hidden="true">?</span></div><div><div class="lbl">Mentor 2027</div><h2>${sr?"Biće objavljen uskoro":"To be announced"}</h2><p class="sub">${sr?"Prošle godine: Dominik Volenveber, Berlinska filharmonija.":"Last year: Dominik Wollenweber, Berlin Philharmonic."} <a href="#mentors" style="color:var(--yel)">${sr?"Svi mentori":"All mentors"}</a></p></div>`;
  $("#mcL1").textContent=has?(sr?`Dva časa sa ${M.srWith||M.mentor} za svakog aktivnog polaznika.`:`Two lessons with ${M.mentor} for every active participant.`):(sr?"Dva časa sa gostujućim mentorom za svakog aktivnog polaznika.":"Two lessons with the guest mentor for every active participant.");
- $("#mcL2").textContent=M.reed?(sr?`Radionica pravljenja piskova sa ${M.reed}.`:`Reed-making workshop with ${M.reed}.`):(sr?"Radionica pravljenja piskova.":"Reed-making workshop.");
+ $("#mcGuest").innerHTML=(M.reed?`<div class="mg"><div class="mphoto sm"><span aria-hidden="true">${esc(initials(M.reed))}</span>${M.reedPhoto?`<img src="${esc(M.reedPhoto)}?v="+IMGV alt="${esc(M.reed)}" width="120" height="120" loading="lazy" onerror="this.remove()">`:""}</div><div><div class="lbl">${sr?"Radionica piskova":"Reed workshop"}</div><h3>${esc(sr?"Lorenco Masala":M.reed)}</h3><p class="sub">${esc(sr?M.reedSr:M.reedEn)}</p><p class="mbio">${esc(sr?M.reedTextSr:M.reedTextEn)}</p></div></div>`:"")+(M.maker?`<div class="mg mk"><div class="mkmark" aria-hidden="true">Lorée</div><div><div class="lbl">${sr?"Instrumenti":"Instruments"}</div><h3>${esc(sr?M.makerSr:M.maker)}</h3><p class="mbio">${esc(sr?M.makerSrText:M.makerEn)}</p></div></div>`:"");
+ $("#mcGuest").hidden=!M.reed&&!M.maker;
+ $("#mcL2").textContent=M.reed?(sr?`Radionica pravljenja piskova sa ${M.reedSrWith||M.reed}.`:`Reed-making workshop with ${M.reed}.`):(sr?"Radionica pravljenja piskova.":"Reed-making workshop.");
 }
 function fmtRange(a,b){const p=x=>{const [y,m,d]=x.split("-").map(Number);return new Date(y,m-1,d)};if(!b||a===b)return fmtDate(a);
  return p(a).toLocaleDateString(LOCALE[lang]||"en-GB",{day:"numeric",month:"long"})+" – "+fmtDate(b)}
