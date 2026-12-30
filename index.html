@@ -420,15 +420,15 @@ td.time{white-space:nowrap}
 .stars{color:#F5B400;letter-spacing:2px}
 .dband{position:relative;margin:0 0 clamp(40px,6vw,80px);color:#fff;background:#140A06 url(img/banner-donate.webp) 62% 14%/cover no-repeat;isolation:isolate}
 .dband::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,6,2,.88) 0%,rgba(14,6,2,.66) 48%,rgba(14,6,2,.22) 100%)}
-.dband-in{position:relative}.dlogo{position:absolute;top:clamp(28px,4vw,48px);right:clamp(16px,3vw,40px);width:clamp(84px,9vw,128px);height:auto;transform:rotate(-8deg)}
-.dband-in{min-height:clamp(380px,42vw,520px);display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,5vw,72px);align-items:end;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
+.dband-in{position:relative}.dcol{max-width:560px}.dlogo{display:block;width:clamp(84px,8vw,112px);height:auto;margin-bottom:clamp(20px,2.6vw,32px)}.dband h2{margin-bottom:16px}
+.dband-in{min-height:clamp(380px,42vw,520px);display:flex;align-items:center;padding-top:clamp(48px,7vw,96px);padding-bottom:clamp(48px,7vw,96px)}
 .dband .eyebrow{color:#fff;opacity:.85}.dband h2{color:#fff;font-size:clamp(32px,4.4vw,58px);line-height:1.05;max-width:14ch}
 .dband p{color:rgba(255,255,255,.9);font-size:clamp(16px,1.4vw,19px);margin:0 0 22px;max-width:40ch}
-@media(max-width:820px){.dband{background-image:url(img/banner-donate-s.webp);background-position:70% 30%}.dband::before{background:linear-gradient(180deg,rgba(14,6,2,.35) 0%,rgba(14,6,2,.82) 55%,rgba(14,6,2,.92) 100%)}.dband-in{grid-template-columns:1fr;align-items:end;min-height:520px}}
+@media(max-width:820px){.dband{background-image:url(img/banner-donate-s.webp);background-position:70% 30%}.dband::before{background:linear-gradient(180deg,rgba(14,6,2,.35) 0%,rgba(14,6,2,.82) 55%,rgba(14,6,2,.92) 100%)}.dband-in{align-items:flex-end;min-height:560px}}
 @media(max-width:820px){.pair{grid-template-columns:1fr}}
 </style>
 <section data-page="home" class="dband">
- <div class="wrap dband-in"><img class="dlogo" src="img/logo-round-256.webp?v=3" alt="" width="256" height="256" loading="lazy" aria-hidden="true"><div><div class="eyebrow">Start today</div><h2>Every Oboa Fest concert is completely free.</h2></div><div><p>Help keep it that way: one donation covers a student’s seat, a reed, or a mentor’s lesson.</p><a class="btn white" href="#donate">Support the festival</a></div></div>
+ <div class="wrap dband-in"><div class="dcol"><img class="dlogo" src="img/logo-round-256.webp?v=3" alt="" width="256" height="256" loading="lazy" aria-hidden="true"><div class="eyebrow">Start today</div><h2>Every Oboa Fest concert is completely free.</h2><p>Help keep it that way: one donation covers a student’s seat, a reed, or a mentor’s lesson.</p><a class="btn white" href="#donate">Support the festival</a></div></div>
 </section>
 
 <!-- ================= HOME: CTA BANNER ================= -->
