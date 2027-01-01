@@ -103,7 +103,7 @@ oboaMode();
 </script>
 <script>
 /* Maintenance: set to false to open the site. Preview the real site with ?preview (turn off with ?preview=0). */
-window.MAINTENANCE=false;
+window.MAINTENANCE=true;
 (function(){try{var q=new URLSearchParams(location.search);if(q.has("preview")){q.get("preview")==="0"?localStorage.removeItem("oboa-preview"):localStorage.setItem("oboa-preview","1")}
 if(MAINTENANCE&&localStorage.getItem("oboa-preview")!=="1")document.documentElement.classList.add("mnt")}catch(e){if(MAINTENANCE)document.documentElement.classList.add("mnt")}})();
 </script>
